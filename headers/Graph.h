@@ -9,7 +9,7 @@
 #include <queue>
 #include <limits>
 #include <algorithm>
-#include "../data_structures/MutablePriorityQueue.h"
+#include "MutablePriorityQueue.h"
 
 template <class T>
 class Edge;
@@ -257,7 +257,7 @@ void Vertex<T>::setVisited(bool visited) {
 template <class T>
 void Vertex<T>::setProcesssing(bool processing) {
     this->processing = processing;
-}Graph
+}
 
 template <class T>
 void Vertex<T>::setIndegree(unsigned int indegree) {
