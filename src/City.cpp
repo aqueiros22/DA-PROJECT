@@ -3,3 +3,46 @@
 //
 
 #include "../headers/City.h"
+
+City::City(int id, const string& city, const string& code, int demand, int population)
+        : id_(id), city_(city), code_(code), demand_(demand), population_(population) {}
+
+int City::getId() const {
+    return id_;
+}
+
+const string& City::getCity() const {
+    return city_;
+}
+
+const string& City::getCode() const {
+    return code_;
+}
+
+int City::getDemand() const {
+    return demand_;
+}
+
+int City::getPopulation() const {
+    return population_;
+}
+
+void City::setId(int id) {
+    id_ = id;
+}
+
+void City::setCity(const string& city) {
+    city_ = city;
+}
+
+void City::setCode(const string& code) {
+    code_ = code;
+}
+
+void City::setDemand(int demand) {
+    demand_ = demand;
+}
+
+void City::setPopulation(int population) {
+    population_ = population;
+}

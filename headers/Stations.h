@@ -5,9 +5,21 @@
 #ifndef PROJETO_STATIONS_H
 #define PROJETO_STATIONS_H
 
+#include <string>
+using namespace std;
 
 class Stations {
+private:
+    int id_;
+    string code;
+public:
+    Stations(int id, const string& code);
 
+    int getId() const;
+    const string& getCode() const;
+
+    void setId(int id);
+    void setCode(const string& code);
 };
 
 
