@@ -30,6 +30,7 @@ public:
     void read_stations();
     void read_reservoirs();
     void read_cities();
+    void printGraph();
 
 
 

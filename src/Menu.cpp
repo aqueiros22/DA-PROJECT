@@ -4,8 +4,8 @@
 
 #include "../headers/Menu.h"
 
-void action1() {
-    std::cout << "Action 1 executed.\n";
+void action1(Data& data) {
+    data.printGraph();
 }
 
 void action2() {
@@ -13,12 +13,14 @@ void action2() {
 }
 
 Menu::Menu() {
-    this->addItem("Option 1", action1);
+    this->addItem("Option 1", [this]() { action1(this->data); });
     this->addItem("Option 2", action2);
+
 }
 
 void Menu::addItem(const std::string& label, const std::function<void()>& action) {
     this->menuItems.push_back(std::make_pair(label, action));
+
 }
 
 void Menu::display() const {

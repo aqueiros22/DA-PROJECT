@@ -8,10 +8,12 @@
 #include <iostream>
 #include <vector>
 #include <functional>
+#include "../headers/Data.h"
 
 class Menu {
 private:
     std::vector<std::pair<std::string, std::function<void()>>> menuItems;
+    Data data;
 public:
     Menu();
     void addItem(const std::string& label, const std::function<void()>& action);
