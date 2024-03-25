@@ -66,7 +66,7 @@ void Data::read_pipes() {
             getline(iss, directionstr, ',');
             direction = string_to_bool(directionstr);
             Pipe *pipe = new Pipe(servicep_a, servicep_b, capacity, direction);
-            pipes_[servicep_a+servicep_b]= pipe;
+            pipes_[servicep_a].push_back(*pipe);
             pipes_G->addEdge(servicep_a, servicep_b, capacity);
         }
     } else {
@@ -119,7 +119,7 @@ void Data::read_stations() {
             id = stoi(idstr);
             getline(iss, code, ',');
             Stations *station = new Stations(id, code);
-            stations_[code] = station;
+            stations_[idstr] = station;
             pipes_G->addVertex(code);
         }
     } else {
@@ -127,13 +127,27 @@ void Data::read_stations() {
     }
 }
 
-void Data::printGraph() {
-    cout << "Nodes:" << endl;
-    for (const auto& vertex : pipes_G->getVertexSet()) {
-        cout << "Node: " << vertex << endl;
-
+void Data::printCities(const unordered_map<string, City*>& cities) {
+    cout << "Cities:" << endl;
+    for (const auto& pair : cities) {
+        cout << "City code: " << pair.first << endl;
     }
 }
+
+void Data::printReservoirs(const unordered_map<string, Reservoir*>& reservoirs) {
+    cout << "Reservoirs:" << endl;
+    for (const auto& pair : reservoirs) {
+        cout << "Reservoir code: " << pair.first << endl;
+    }
+}
+
+void Data::printStations(const unordered_map<string, Stations*>& stations) {
+    cout << "Stations:" << endl;
+    for (const auto& pair : stations) {
+        cout << "Station id: " << pair.first << endl;
+    }
+}
+
 
 unordered_map<string, City *> Data::getCities() {
     return cities_;
@@ -147,7 +161,7 @@ unordered_map<string, Stations *> Data::getStations() {
     return stations_;
 }
 
-unordered_map<string, Pipe *> Data::getPipes() {
+unordered_map<string, vector<Pipe>> Data::getPipes() {
     return pipes_;
 }
 

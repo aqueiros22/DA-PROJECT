@@ -19,10 +19,10 @@
 #include "Reservoir.h"
 #include "Stations.h"
 #include "Pipe.h"
-#define PIPES "../csv/Pipes.csv"
-#define STATIONS "../csv/Stations.csv"
-#define CITIES "../csv/Cities.csv"
-#define RESERVOIRS "../csv/Reservoir.csv"
+#define PIPES "../../csv/Pipes.csv"
+#define STATIONS "../../csv/Stations.csv"
+#define CITIES "../../csv/Cities.csv"
+#define RESERVOIRS "../../csv/Reservoir.csv"
 using namespace std;
 
 class Data {
@@ -32,19 +32,22 @@ private:
     unordered_map<string, City*> cities_;
     unordered_map<string, Reservoir*> reservoirs_;
     unordered_map<string, Stations*> stations_;
-    unordered_map<string, Pipe*> pipes_;
+    unordered_map<string, vector<Pipe>> pipes_;
 public:
     Data();
     void read_pipes();
     void read_stations();
     void read_reservoirs();
     void read_cities();
-    void printGraph();
+    void printCities(const unordered_map<string, City*>& cities);
+    void printReservoirs(const unordered_map<string, Reservoir*>& reservoirs);
+    void printStations(const unordered_map<string, Stations*>& stations);
     unordered_map<string, City*> getCities();
     unordered_map<string, Reservoir*> getReservoirs();
     unordered_map<string, Stations*> getStations();
-    unordered_map<string, Pipe*> getPipes();
+    unordered_map<string, vector<Pipe>> getPipes();
     Graph<string>* getGraph();
+
 
 
 

@@ -5,16 +5,20 @@
 #include "../headers/Menu.h"
 
 void action1(Data& data) {
-    data.printGraph();
+    data.printCities(data.getCities());
 }
 
-void action2() {
-    std::cout << "Action 2 executed.\n";
+void action2(Data& data) {
+    data.printStations(data.getStations());
+}
+void action3(Data& data) {
+    data.printReservoirs(data.getReservoirs());
 }
 
 Menu::Menu() {
-    this->addItem("Option 1", [this]() { action1(this->data); });
-    this->addItem("Option 2", action2);
+    this->addItem("Lista de cidades", [this]() { action1(this->data); });
+    this->addItem("Lista de Estações", [this]() { action2(this->data); });
+    this->addItem("Lista de Reservatórios", [this]() { action3(this->data); });
 
 }
 
