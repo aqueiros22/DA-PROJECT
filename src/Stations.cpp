@@ -4,14 +4,14 @@
 
 #include "../headers/Stations.h"
 
-Stations::Stations(int id, const string& code) : id_(id), code(code) {}
+Stations::Stations(int id, const string& code) : id_(id), code_(code) {}
 
 int Stations::getId() const {
     return id_;
 }
 
 const string& Stations::getCode() const {
-    return code;
+    return code_;
 }
 
 void Stations::setId(int id) {
@@ -19,5 +19,5 @@ void Stations::setId(int id) {
 }
 
 void Stations::setCode(const string& code) {
-    this->code = code;
+    code_ = code;
 }

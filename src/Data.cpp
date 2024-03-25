@@ -6,10 +6,30 @@
 
 Data::Data(){
     pipes_G = new Graph<string>();
-    read_pipes();
     read_stations();
     read_reservoirs();
     read_cities();
+    read_pipes();
+}
+#include <cctype>
+#include <locale>
+
+inline std::string ltrim(std::string s) {
+    s.erase(s.begin(), std::find_if(s.begin(), s.end(), [](unsigned char ch) {
+        return !std::isspace(ch);
+    }));
+    return s;
+}
+
+inline std::string rtrim(std::string s) {
+    s.erase(std::find_if(s.rbegin(), s.rend(), [](unsigned char ch) {
+        return !std::isspace(ch);
+    }).base(), s.end());
+    return s;
+}
+
+inline std::string trim(std::string s) {
+    return ltrim(rtrim(s));
 }
 void Data::read_cities() {
     int id, population;
@@ -118,8 +138,9 @@ void Data::read_stations() {
             getline(iss, idstr, ',');
             id = stoi(idstr);
             getline(iss, code, ',');
+            code = trim(code);
             Stations *station = new Stations(id, code);
-            stations_[idstr] = station;
+            stations_[code] = station;
             pipes_G->addVertex(code);
         }
     } else {
@@ -144,7 +165,7 @@ void Data::printReservoirs(const unordered_map<string, Reservoir*>& reservoirs) 
 void Data::printStations(const unordered_map<string, Stations*>& stations) {
     cout << "Stations:" << endl;
     for (const auto& pair : stations) {
-        cout << "Station id: " << pair.first << endl;
+        cout << "Station code: " << pair.first << endl;
     }
 }
 void Data::printPipes(const unordered_multimap<string, Pipe*>& pipes) {

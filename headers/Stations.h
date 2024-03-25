@@ -11,7 +11,7 @@ using namespace std;
 class Stations {
 private:
     int id_;
-    string code;
+    string code_;
 public:
     Stations(int id, const string& code);
 
