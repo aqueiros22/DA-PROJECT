@@ -14,18 +14,18 @@ private:
     int demand_;
     int population_;
 public:
-    City(int id, const string& city, const string& code, int demand, int population);
+    City(int id, const string& city, const string& code, double demand, int population);
 
     int getId() const;
     const string& getCity() const;
     const string& getCode() const;
-    int getDemand() const;
+    double getDemand() const;
     int getPopulation() const;
 
     void setId(int id);
     void setCity(const string& city);
     void setCode(const string& code);
-    void setDemand(int demand);
+    void setDemand(double demand);
     void setPopulation(int population);
 
 };

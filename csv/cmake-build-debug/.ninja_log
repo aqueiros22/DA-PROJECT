@@ -1,0 +1,17 @@
+# ninja log v5
+0	91	1711322765768172594	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/City.cpp.o	f317364ce384fd31
+0	144	1711314646437091651	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/Pipe.cpp.o	7af7781d10e32f1a
+1	112	1711314646405091054	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/Stations.cpp.o	f7fba67149985735
+1	295	1711322765972176308	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/Menu.cpp.o	8615a0120a340eea
+1	266	1711322765944175798	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/main.cpp.o	9c301103a42b01eb
+1	91	1711322765768172594	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/Reservoir.cpp.o	fedfda45304fea7c
+1	408	1711322766084178346	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/Data.cpp.o	7d362a63ed039025
+408	463	1711322766140179365	Projeto_DA	4d8c819474360205
+2	102	1711372987531161233	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/Stations.cpp.o	99cbaf0c7f3eded7
+1	105	1711372987535161328	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/City.cpp.o	81a83ebdf1db42bd
+2	105	1711372987535161328	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/Reservoir.cpp.o	ddf9894fc4483b72
+2	142	1711372987571162184	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/Pipe.cpp.o	1885954c7c18f444
+2	281	1711372987711165514	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/main.cpp.o	81fd59f26794f9e6
+2	311	1711372987739166180	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/Menu.cpp.o	66d5bdda3eece7d8
+1	413	1711372987843168654	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/Secretária/Projeto_DA/DA-Project/src/Data.cpp.o	9e59e252f832345d
+413	462	1711372987891169796	Projeto_DA	4d8c819474360205

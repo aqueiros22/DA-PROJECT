@@ -12,29 +12,31 @@ Data::Data(){
     read_cities();
 }
 void Data::read_cities() {
-    int id, demand, population;
-    string city, code;
+    int id, population;
+    double demand;
+    string cidade, code;
     ifstream input(CITIES);
     if (input.is_open()) {
         string line;
-        getline(input, line); // Skip the header line
+        getline(input, line);
         while (getline(input, line)) {
             stringstream iss(line);
             string token;
-            getline(iss, city, ',');
-            city.erase(remove(city.begin(), city.end(), '"'), city.end()); // Remove quotes
+            getline(iss, cidade, ',');
             string idstr;
             getline(iss, idstr, ',');
             id = stoi(idstr);
             getline(iss, code, ',');
-            code.erase(remove(code.begin(), code.end(), '"'), code.end()); // Remove quotes
             string demandstr;
             getline(iss, demandstr, ',');
-            demand = stoi(demandstr);
+            demand = stod(demandstr);
             string populationstr;
             getline(iss, populationstr, ',');
             population = stoi(populationstr);
-            pipes_G->addVertex(city);
+            City *city = new City(id, cidade, code, demand, population);
+            cities_[code] = city;
+            pipes_G->addVertex(code);
+
         }
     } else {
         cout << "Could not open the file\n";
@@ -63,6 +65,8 @@ void Data::read_pipes() {
             string directionstr;
             getline(iss, directionstr, ',');
             direction = string_to_bool(directionstr);
+            Pipe *pipe = new Pipe(servicep_a, servicep_b, capacity, direction);
+            pipes_[servicep_a+servicep_b]= pipe;
             pipes_G->addEdge(servicep_a, servicep_b, capacity);
         }
     } else {
@@ -72,8 +76,8 @@ void Data::read_pipes() {
 }
 
 void Data::read_reservoirs() {
-    int id;
-    string reservoir, municipality, code, maxDelivery;
+    int id, maxDelivery;
+    string reservoirs, municipality, code;
     ifstream input(RESERVOIRS);
     if (input.is_open()) {
         string line;
@@ -81,14 +85,19 @@ void Data::read_reservoirs() {
         while (getline(input, line)) {
             stringstream iss(line);
             string token;
-            getline(iss, reservoir, ',');
+            getline(iss, reservoirs, ',');
             getline(iss, municipality, ',');
             string idstr;
             getline(iss, idstr, ',');
             id = stoi(idstr);
             getline(iss, code, ',');
-            getline(iss, maxDelivery, ',');
-            pipes_G->addVertex(reservoir);
+            string maxDeliverystr;
+            getline(iss, maxDeliverystr, ',');
+            maxDelivery = stoi(maxDeliverystr);
+            Reservoir *reservoir = new Reservoir(id, reservoirs, municipality, code, maxDelivery);
+            reservoirs_[code] = reservoir;
+
+            pipes_G->addVertex(code);
         }
     } else {
         cout << "Could not open the file\n";
@@ -109,6 +118,8 @@ void Data::read_stations() {
             getline(iss, idstr, ',');
             id = stoi(idstr);
             getline(iss, code, ',');
+            Stations *station = new Stations(id, code);
+            stations_[code] = station;
             pipes_G->addVertex(code);
         }
     } else {
@@ -122,4 +133,24 @@ void Data::printGraph() {
         cout << "Node: " << vertex << endl;
 
     }
+}
+
+unordered_map<string, City *> Data::getCities() {
+    return cities_;
+}
+
+unordered_map<string, Reservoir *> Data::getReservoirs() {
+    return reservoirs_;
+}
+
+unordered_map<string, Stations *> Data::getStations() {
+    return stations_;
+}
+
+unordered_map<string, Pipe *> Data::getPipes() {
+    return pipes_;
+}
+
+Graph<string> *Data::getGraph() {
+    return pipes_G;
 }

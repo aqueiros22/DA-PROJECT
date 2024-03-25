@@ -4,7 +4,7 @@
 
 #include "../headers/Reservoir.h"
 
-Reservoir::Reservoir(int id, const string& reservoir, const string& municipality, const string& code, const string& maxdelivery)
+Reservoir::Reservoir(int id, const string& reservoir, const string& municipality, const string& code, const int& maxdelivery)
         : id_(id), reservoir_(reservoir), municipality_(municipality), code_(code), maxdelivery_(maxdelivery) {}
 
 int Reservoir::getId() const {
@@ -23,7 +23,7 @@ const string& Reservoir::getCode() const {
     return code_;
 }
 
-const string& Reservoir::getMaxDelivery() const {
+const int& Reservoir::getMaxDelivery() const {
     return maxdelivery_;
 }
 
@@ -43,6 +43,6 @@ void Reservoir::setCode(const string& code) {
     code_ = code;
 }
 
-void Reservoir::setMaxDelivery(const string& maxdelivery) {
+void Reservoir::setMaxDelivery(const int& maxdelivery) {
     maxdelivery_ = maxdelivery;
 }

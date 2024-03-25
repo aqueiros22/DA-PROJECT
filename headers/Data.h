@@ -14,16 +14,25 @@
 #include <unordered_set>
 #include <algorithm>
 #include <limits>
-#define PIPES "../Project1DataSetSmall/Pipes_Madeira.csv"
-#define STATIONS "../Project1DataSetSmall/Stations_Madeira.csv"
-#define CITIES "../Project1DataSetSmall/Cities_Madeira.csv"
-#define RESERVOIRS "../Project1DataSetSmall/Reservoirs_Madeira.csv"
+#include <unordered_map>
+#include "City.h"
+#include "Reservoir.h"
+#include "Stations.h"
+#include "Pipe.h"
+#define PIPES "../csv/Pipes.csv"
+#define STATIONS "../csv/Stations.csv"
+#define CITIES "../csv/Cities.csv"
+#define RESERVOIRS "../csv/Reservoir.csv"
 using namespace std;
 
 class Data {
 private:
     Graph<string>* pipes_G;
     static bool string_to_bool(const std::string& str);
+    unordered_map<string, City*> cities_;
+    unordered_map<string, Reservoir*> reservoirs_;
+    unordered_map<string, Stations*> stations_;
+    unordered_map<string, Pipe*> pipes_;
 public:
     Data();
     void read_pipes();
@@ -31,6 +40,11 @@ public:
     void read_reservoirs();
     void read_cities();
     void printGraph();
+    unordered_map<string, City*> getCities();
+    unordered_map<string, Reservoir*> getReservoirs();
+    unordered_map<string, Stations*> getStations();
+    unordered_map<string, Pipe*> getPipes();
+    Graph<string>* getGraph();
 
 
 
