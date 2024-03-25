@@ -32,7 +32,7 @@ private:
     unordered_map<string, City*> cities_;
     unordered_map<string, Reservoir*> reservoirs_;
     unordered_map<string, Stations*> stations_;
-    unordered_map<string, vector<Pipe>> pipes_;
+    unordered_multimap<string, Pipe*> pipes_;
 public:
     Data();
     void read_pipes();
@@ -42,15 +42,12 @@ public:
     void printCities(const unordered_map<string, City*>& cities);
     void printReservoirs(const unordered_map<string, Reservoir*>& reservoirs);
     void printStations(const unordered_map<string, Stations*>& stations);
+    void printPipes(const unordered_multimap<string, Pipe*>& pipes);
     unordered_map<string, City*> getCities();
     unordered_map<string, Reservoir*> getReservoirs();
     unordered_map<string, Stations*> getStations();
-    unordered_map<string, vector<Pipe>> getPipes();
+    unordered_multimap<string, Pipe *> getPipes();
     Graph<string>* getGraph();
-
-
-
-
 };
 
 

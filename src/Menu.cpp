@@ -14,11 +14,15 @@ void action2(Data& data) {
 void action3(Data& data) {
     data.printReservoirs(data.getReservoirs());
 }
+void action4(Data& data) {
+    data.printPipes(data.getPipes());
+}
 
 Menu::Menu() {
     this->addItem("Lista de cidades", [this]() { action1(this->data); });
     this->addItem("Lista de Estações", [this]() { action2(this->data); });
     this->addItem("Lista de Reservatórios", [this]() { action3(this->data); });
+    this->addItem("Lista de Pipes", [this]() { action4(this->data); });
 
 }
 

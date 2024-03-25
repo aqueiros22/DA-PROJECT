@@ -66,7 +66,7 @@ void Data::read_pipes() {
             getline(iss, directionstr, ',');
             direction = string_to_bool(directionstr);
             Pipe *pipe = new Pipe(servicep_a, servicep_b, capacity, direction);
-            pipes_[servicep_a].push_back(*pipe);
+            pipes_.insert({servicep_a, pipe});
             pipes_G->addEdge(servicep_a, servicep_b, capacity);
         }
     } else {
@@ -147,6 +147,12 @@ void Data::printStations(const unordered_map<string, Stations*>& stations) {
         cout << "Station id: " << pair.first << endl;
     }
 }
+void Data::printPipes(const unordered_multimap<string, Pipe*>& pipes) {
+    cout << "Pipes:" << endl;
+    for (const auto& pair : pipes) {
+        cout << "Service Point A: " << pair.first << " Service Point B: " << pair.second->getServicePointB() << endl;
+    }
+}
 
 
 unordered_map<string, City *> Data::getCities() {
@@ -161,7 +167,7 @@ unordered_map<string, Stations *> Data::getStations() {
     return stations_;
 }
 
-unordered_map<string, vector<Pipe>> Data::getPipes() {
+unordered_multimap<string, Pipe*> Data::getPipes() {
     return pipes_;
 }
 
