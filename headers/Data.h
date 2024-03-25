@@ -48,6 +48,14 @@ public:
     unordered_map<string, Stations*> getStations();
     unordered_multimap<string, Pipe *> getPipes();
     Graph<string>* getGraph();
+
+
+    void testAndVisit(std::queue< Vertex<string>*> &q, Edge<string> *e, Vertex<string> *w, double residual);
+    bool findAugmentingPath(Graph<string> *g, Vertex<string> *s, Vertex<string> *t);
+    double findMinResidualAlongPath(Vertex<string> *s, Vertex<string> *t);
+    void augmentFlowAlongPath(Vertex<string> *s, Vertex<string> *t, double f);
+    double edmondsKarpMaxFlow(Graph<string> *g, string target);
+    void maxFlowToAllCities(Graph<string> *g);
 };
 
 

@@ -87,7 +87,7 @@ void Data::read_pipes() {
             direction = string_to_bool(directionstr);
             Pipe *pipe = new Pipe(servicep_a, servicep_b, capacity, direction);
             pipes_.insert({servicep_a, pipe});
-            pipes_G->addEdge(servicep_a, servicep_b, capacity);
+            pipes_G->addEdge(servicep_a, servicep_b,);
         }
     } else {
         cout << "Could not open the file\n";
@@ -195,3 +195,110 @@ unordered_multimap<string, Pipe*> Data::getPipes() {
 Graph<string> *Data::getGraph() {
     return pipes_G;
 }
+
+
+void Data::testAndVisit(std::queue< Vertex<string>*> &q, Edge<string> *e, Vertex<string> *w, double residual) {
+    if (! w->isVisited() && residual > 0) {
+        w->setVisited(true);
+        w->setPath(e);
+        q.push(w);
+    }
+}
+
+
+bool Data::findAugmentingPath(Graph<string> *g, Vertex<string> *s, Vertex<string> *t) {
+    for(auto v : g->getVertexSet()) {
+        v->setVisited(false);
+    }
+    s->setVisited(true);
+    std::queue<Vertex<string> *> q;
+    q.push(s);
+    while( ! q.empty() && ! t->isVisited()) {
+        auto v = q.front();
+        q.pop();
+        for(auto e: v->getAdj()) {
+            testAndVisit(q, e, e->getDest(), e->getWeight() - e->getFlow());
+        }
+        for(auto e: v->getIncoming()) {
+            testAndVisit(q, e, e->getOrig(), e->getFlow());
+        }
+    }
+    return t->isVisited();
+}
+
+
+double Data::findMinResidualAlongPath(Vertex<string> *s, Vertex<string> *t) {
+    double f = INF;
+    for (auto v = t; v != s; ) {
+        auto e = v->getPath();
+        if (e->getDest() == v) {
+            f = std::min(f, e->getWeight() - e->getFlow());
+            v = e->getOrig();
+        }
+        else {
+            f = std::min(f, e->getFlow());
+            v = e->getDest();
+        }
+    }
+    return f;
+}
+
+void Data::augmentFlowAlongPath(Vertex<string> *s, Vertex<string> *t, double f) {
+    for (auto v = t; v != s; ) {
+        auto e = v->getPath();
+        double flow = e->getFlow();
+        if (e->getDest() == v) {
+            e->setFlow(flow + f);
+            v = e->getOrig();
+        }
+        else {
+            e->setFlow(flow - f);
+            v = e->getDest();
+        }
+    }
+}
+double Data::edmondsKarpMaxFlow(Graph<string> *g, string target) {
+    Vertex<string>* t = g->findVertex(target);
+    if (t == nullptr)
+        throw std::logic_error("Invalid target vertex");
+
+    // Initialize the flow to 0 for all edges
+    for (auto v : g->getVertexSet()) {
+        for (auto e: v->getAdj()) {
+            e->setFlow(0);
+        }
+    }
+
+    // Iterate over each reservoir as a source
+    for (auto s : reservoirs_) {
+        Vertex<string>* source = g->findVertex(s.first);
+        if (source != nullptr && source != t) {
+            // Reset the visited flag for each vertex
+            for (auto v : g->getVertexSet()) {
+                v->setVisited(false);
+            }
+            // Run the Edmonds-Karp algorithm for the current source
+            while (findAugmentingPath(g, source, t)) {
+                double f = findMinResidualAlongPath(source, t);
+                augmentFlowAlongPath(source, t, f);
+            }
+        }
+    }
+    double maxFlow = 0;
+    for (auto e : t->getIncoming()) {
+        maxFlow += e->getFlow();
+    }
+
+    return maxFlow;
+}
+
+void Data::maxFlowToAllCities(Graph<string> *g) {
+    double totalMaxFlow = 0;
+
+    for (const auto& pair : cities_) {
+        string cityCode = pair.first;
+        totalMaxFlow += edmondsKarpMaxFlow(g, cityCode);
+    }
+    cout << totalMaxFlow << endl;
+}
+

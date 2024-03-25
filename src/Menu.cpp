@@ -17,14 +17,25 @@ void action3(Data& data) {
 void action4(Data& data) {
     data.printPipes(data.getPipes());
 }
+void action5(Data& data) {
+    string target;
+
+    cout << "Enter the target city code: ";
+    cin >> target;
+    cout << "Maximum flow from " << " to " << target  << ": " <<
+    data.edmondsKarpMaxFlow(data.getGraph(), target) << endl;
+}
 
 Menu::Menu() {
     this->addItem("Lista de cidades", [this]() { action1(this->data); });
     this->addItem("Lista de Estações", [this]() { action2(this->data); });
     this->addItem("Lista de Reservatórios", [this]() { action3(this->data); });
     this->addItem("Lista de Pipes", [this]() { action4(this->data); });
+    this->addItem("Maxflow", [this]() { action5(this->data); });
+    this->addItem("Maxflow to all cities", [this]() { this->data.maxFlowToAllCities(this->data.getGraph()); });
 
-}
+
+    }
 
 void Menu::addItem(const std::string& label, const std::function<void()>& action) {
     this->menuItems.push_back(std::make_pair(label, action));
