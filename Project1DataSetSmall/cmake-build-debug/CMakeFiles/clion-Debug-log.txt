@@ -1,1 +1,0 @@
-CMakeLists.txt not found in /home/aqueiros_22/Secretária/Projeto DA/DA-Project/Project1DataSetSmall Select CMakeLists.txt
