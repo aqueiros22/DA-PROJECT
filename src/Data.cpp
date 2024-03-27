@@ -87,7 +87,13 @@ void Data::read_pipes() {
             direction = string_to_bool(directionstr);
             Pipe *pipe = new Pipe(servicep_a, servicep_b, capacity, direction);
             pipes_.insert({servicep_a, pipe});
-            pipes_G->addEdge(servicep_a, servicep_b, capacity);
+            if(pipe->getDirection()==1){
+                pipes_G->addEdge(servicep_a, servicep_b, capacity);
+            } else {
+                pipes_G->addEdge(servicep_a, servicep_b, capacity);
+                pipes_G->addEdge(servicep_b, servicep_a, capacity);
+            }
+
         }
     } else {
         cout << "Could not open the file\n";
