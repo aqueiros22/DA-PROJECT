@@ -1,16 +1,15 @@
 # ninja log v5
-1323	1482	1711476157669443452	Projeto_DA	dbfb2b79e808a6dd
-2	90	1711562642759676294	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Stations.cpp.o	c42379825792394
+1	513	1711653224246377316	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Data.cpp.o	3f5ef405649dd88b
 0	90	1711562642759676294	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/City.cpp.o	75f128cccad78df0
 1	90	1711562642759676294	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Pipe.cpp.o	1207438bb38e0546
 2	135	1711562642803676988	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Reservoir.cpp.o	14a6381e2bf79a4a
-1	260	1711562642927678943	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/main.cpp.o	7e175a1f03614888
-1	309	1711562642975679700	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Menu.cpp.o	36bf55982c605c7
-1	474	1711562643139682285	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Data.cpp.o	3f5ef405649dd88b
-474	528	1711562643195683169	Projeto_DA	dfa0e1190fcde262
-1	546	1711562716108832267	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Data.cpp.o	3f5ef405649dd88b
-546	609	1711562716180833402	Projeto_DA	dfa0e1190fcde262
-1	436	1711562740581217660	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Data.cpp.o	3f5ef405649dd88b
-436	490	1711562740637218542	Projeto_DA	dfa0e1190fcde262
-0	436	1711562765301606819	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Data.cpp.o	3f5ef405649dd88b
-436	488	1711562765353607638	Projeto_DA	dfa0e1190fcde262
+1	308	1711653224046377400	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Menu.cpp.o	36bf55982c605c7
+513	566	1711653224302377293	Projeto_DA	dfa0e1190fcde262
+2	90	1711562642759676294	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Stations.cpp.o	c42379825792394
+1	255	1711653223990377423	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/main.cpp.o	7e175a1f03614888
+1	268	1711653495374253666	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/main.cpp.o	7e175a1f03614888
+2	334	1711653495438253636	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Menu.cpp.o	36bf55982c605c7
+1	516	1711653530734237162	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Data.cpp.o	3f5ef405649dd88b
+516	569	1711653530786237137	Projeto_DA	dfa0e1190fcde262
+0	543	1711653592790208179	CMakeFiles/Projeto_DA.dir/home/aqueiros_22/CLionProjects/untitled/DA-Project/src/Data.cpp.o	3f5ef405649dd88b
+543	598	1711653592850208152	Projeto_DA	dfa0e1190fcde262

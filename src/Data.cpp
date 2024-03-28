@@ -10,9 +10,11 @@ Data::Data(){
     read_reservoirs();
     read_cities();
     read_pipes();
+    addSuperSource();
 }
 #include <cctype>
 #include <locale>
+#include <map>
 
 inline std::string ltrim(std::string s) {
     s.erase(s.begin(), std::find_if(s.begin(), s.end(), [](unsigned char ch) {
@@ -275,24 +277,30 @@ double Data::edmondsKarpMaxFlow(Graph<string> *g, string target) {
         }
     }
 
-    // Iterate over each reservoir as a source
-    for (auto s : reservoirs_) {
-        Vertex<string>* source = g->findVertex(s.first);
-        if (source != nullptr && source != t) {
-            // Reset the visited flag for each vertex
-            for (auto v : g->getVertexSet()) {
-                v->setVisited(false);
-            }
-            // Run the Edmonds-Karp algorithm for the current source
-            while (findAugmentingPath(g, source, t)) {
-                double f = findMinResidualAlongPath(source, t);
-                augmentFlowAlongPath(source, t, f);
-            }
-        }
+    // Set the supersource as the source
+    Vertex<string>* source = g->findVertex("supersource");
+    if (source == nullptr)
+        throw std::logic_error("Supersource not found");
+
+    // Reset the visited flag for each vertex
+    for (auto v : g->getVertexSet()) {
+        v->setVisited(false);
     }
+
+    // Run the Edmonds-Karp algorithm for the supersource
+    while (findAugmentingPath(g, source, t)) {
+        double f = findMinResidualAlongPath(source, t);
+        augmentFlowAlongPath(source, t, f);
+    }
+
     double maxFlow = 0;
     for (auto e : t->getIncoming()) {
         maxFlow += e->getFlow();
+    }
+
+    // Ensure the max flow does not exceed the demand of the city
+    if (cities_.find(t->getInfo()) != cities_.end()) {
+        maxFlow = min(maxFlow, cities_[t->getInfo()]->getDemand());
     }
 
     return maxFlow;
@@ -301,10 +309,63 @@ double Data::edmondsKarpMaxFlow(Graph<string> *g, string target) {
 void Data::maxFlowToAllCities(Graph<string> *g) {
     double totalMaxFlow = 0;
 
-    for (const auto& pair : cities_) {
+    // Insert cities into a vector
+    vector<pair<string, City*>> cities(cities_.begin(), cities_.end());
+
+    // Sort cities by code
+    sort(cities.begin(), cities.end(), [](const pair<string, City*>& a, const pair<string, City*>& b) {
+        // Extract the number from the city code and use it for comparison
+        int numA = stoi(a.first.substr(2));
+        int numB = stoi(b.first.substr(2));
+        return numA < numB;
+    });
+
+    for (const auto& pair : cities) {
         string cityCode = pair.first;
-        totalMaxFlow += edmondsKarpMaxFlow(g, cityCode);
+        double cityMaxFlow = edmondsKarpMaxFlow(g, cityCode);
+        totalMaxFlow += cityMaxFlow;
+
+        // Print the city and its max flow
+        cout << "City: " << pair.first << ", Max Flow: " << cityMaxFlow << endl;
     }
-    cout << totalMaxFlow << endl;
+
+    // Print the total max flow
+    cout << "Total Max Flow: " << totalMaxFlow << endl;
 }
 
+void Data::addSuperSource() {
+    // Add the supersource vertex to the graph
+    pipes_G->addVertex("supersource");
+
+    // For each reservoir, add an edge from the supersource
+    for (const auto& pair : reservoirs_) {
+        string reservoirCode = pair.first;
+        int maxDelivery = pair.second->getMaxDelivery();
+        pipes_G->addEdge("supersource", reservoirCode, maxDelivery);
+    }
+}
+
+std::map<string, double> Data::checkWaterSupply() {
+    std::map<string, double> deficitCities;
+
+    // Iterate over each city
+    for (const auto& cityPair : cities_) {
+        string cityCode = cityPair.first;
+        double cityDemand = cityPair.second->getDemand();
+
+        // Calculate the maximum flow from all reservoirs to the city
+        double maxFlow = 0;
+        for (const auto& reservoirPair : reservoirs_) {
+            string reservoirCode = reservoirPair.first;
+            maxFlow = edmondsKarpMaxFlow(pipes_G, cityCode);
+
+
+            // If the maximum flow is less than the demand of the city, add the city to the deficit map
+            if (maxFlow < cityDemand) {
+                deficitCities[cityCode] = cityDemand - maxFlow;
+            }
+        }
+    }
+
+    return deficitCities;
+}

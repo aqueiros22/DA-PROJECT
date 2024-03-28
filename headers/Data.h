@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <limits>
 #include <unordered_map>
+#include <map>
 #include "City.h"
 #include "Reservoir.h"
 #include "Stations.h"
@@ -56,6 +57,8 @@ public:
     void augmentFlowAlongPath(Vertex<string> *s, Vertex<string> *t, double f);
     double edmondsKarpMaxFlow(Graph<string> *g, string target);
     void maxFlowToAllCities(Graph<string> *g);
+    void addSuperSource();
+    std::map<string, double> checkWaterSupply();
 };
 
 

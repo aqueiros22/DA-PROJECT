@@ -25,6 +25,18 @@ void action5(Data& data) {
     cout << "Maximum flow from " << " to " << target  << ": " <<
     data.edmondsKarpMaxFlow(data.getGraph(), target) << endl;
 }
+void action6(Data& data) {
+    std::map<string, double> deficitCities = data.checkWaterSupply();
+
+    if (deficitCities.empty()) {
+        cout << "All cities can be supplied with the desired water rate level." << endl;
+    } else {
+        cout << "The following cities cannot be supplied with the desired water rate level:" << endl;
+        for (const auto& pair : deficitCities) {
+            cout << "City: " << pair.first << ", Deficit: " << pair.second << endl;
+        }
+    }
+}
 
 Menu::Menu() {
     this->addItem("Lista de cidades", [this]() { action1(this->data); });
@@ -33,6 +45,7 @@ Menu::Menu() {
     this->addItem("Lista de Pipes", [this]() { action4(this->data); });
     this->addItem("Maxflow", [this]() { action5(this->data); });
     this->addItem("Maxflow to all cities", [this]() { this->data.maxFlowToAllCities(this->data.getGraph()); });
+    this->addItem("Check water supply", [this]() { action6(this->data); });
 
 
     }
