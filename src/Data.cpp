@@ -10,11 +10,12 @@ Data::Data(){
     read_reservoirs();
     read_cities();
     read_pipes();
-    addSuperSource();
 }
 #include <cctype>
 #include <locale>
 #include <map>
+#include <valarray>
+#include <set>
 
 inline std::string ltrim(std::string s) {
     s.erase(s.begin(), std::find_if(s.begin(), s.end(), [](unsigned char ch) {
@@ -156,32 +157,6 @@ void Data::read_stations() {
     }
 }
 
-void Data::printCities(const unordered_map<string, City*>& cities) {
-    cout << "Cities:" << endl;
-    for (const auto& pair : cities) {
-        cout << "City code: " << pair.first << endl;
-    }
-}
-
-void Data::printReservoirs(const unordered_map<string, Reservoir*>& reservoirs) {
-    cout << "Reservoirs:" << endl;
-    for (const auto& pair : reservoirs) {
-        cout << "Reservoir code: " << pair.first << endl;
-    }
-}
-
-void Data::printStations(const unordered_map<string, Stations*>& stations) {
-    cout << "Stations:" << endl;
-    for (const auto& pair : stations) {
-        cout << "Station code: " << pair.first << endl;
-    }
-}
-void Data::printPipes(const unordered_multimap<string, Pipe*>& pipes) {
-    cout << "Pipes:" << endl;
-    for (const auto& pair : pipes) {
-        cout << "Service Point A: " << pair.first << " Service Point B: " << pair.second->getServicePointB() << endl;
-    }
-}
 
 
 unordered_map<string, City *> Data::getCities() {
@@ -277,30 +252,27 @@ double Data::edmondsKarpMaxFlow(Graph<string> *g, string target) {
         }
     }
 
-    // Set the supersource as the source
-    Vertex<string>* source = g->findVertex("supersource");
-    if (source == nullptr)
-        throw std::logic_error("Supersource not found");
-
-    // Reset the visited flag for each vertex
-    for (auto v : g->getVertexSet()) {
-        v->setVisited(false);
+    // Iterate over each reservoir as a source
+    for (auto s : reservoirs_) {
+        Vertex<string>* source = g->findVertex(s.first);
+        if (source != nullptr && source != t) {
+            // Reset the visited flag for each vertex
+            for (auto v : g->getVertexSet()) {
+                v->setVisited(false);
+            }
+            // Run the Edmonds-Karp algorithm for the current source
+            while (findAugmentingPath(g, source, t)) {
+                double f = min(double(s.second->getMaxDelivery()) , findMinResidualAlongPath(source, t));
+                augmentFlowAlongPath(source, t, f);
+            }
+        }
     }
-
-    // Run the Edmonds-Karp algorithm for the supersource
-    while (findAugmentingPath(g, source, t)) {
-        double f = findMinResidualAlongPath(source, t);
-        augmentFlowAlongPath(source, t, f);
-    }
-
     double maxFlow = 0;
     for (auto e : t->getIncoming()) {
         maxFlow += e->getFlow();
     }
-
-    // Ensure the max flow does not exceed the demand of the city
-    if (cities_.find(t->getInfo()) != cities_.end()) {
-        maxFlow = min(maxFlow, cities_[t->getInfo()]->getDemand());
+    if(maxFlow > cities_[target]->getDemand()){
+        maxFlow = cities_[target]->getDemand();
     }
 
     return maxFlow;
@@ -333,17 +305,7 @@ void Data::maxFlowToAllCities(Graph<string> *g) {
     cout << "Total Max Flow: " << totalMaxFlow << endl;
 }
 
-void Data::addSuperSource() {
-    // Add the supersource vertex to the graph
-    pipes_G->addVertex("supersource");
 
-    // For each reservoir, add an edge from the supersource
-    for (const auto& pair : reservoirs_) {
-        string reservoirCode = pair.first;
-        int maxDelivery = pair.second->getMaxDelivery();
-        pipes_G->addEdge("supersource", reservoirCode, maxDelivery);
-    }
-}
 
 std::map<string, double> Data::checkWaterSupply() {
     std::map<string, double> deficitCities;
@@ -368,4 +330,87 @@ std::map<string, double> Data::checkWaterSupply() {
     }
 
     return deficitCities;
+}
+void Data::balanceLoad() {
+    // Calculate the initial metrics
+    double totalDifference = 0;
+    double maxDifference = 0;
+    int count = 0;
+
+    for (auto v : pipes_G->getVertexSet()) {
+        for (auto e : v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+            totalDifference += difference;
+            maxDifference = max(maxDifference, difference);
+            count++;
+        }
+    }
+
+    double averageDifference = totalDifference / count;
+    double variance = 0;
+
+    for (auto v : pipes_G->getVertexSet()) {
+        for (auto e : v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+            variance += pow(difference - averageDifference, 2);
+        }
+    }
+
+    variance = variance / count;
+
+    cout << "Initial metrics:" << endl;
+    cout << "Average difference: " << averageDifference << endl;
+    cout << "Variance: " << variance << endl;
+    cout << "Max difference: " << maxDifference << endl;
+
+    // Balance the load
+    for (auto v : pipes_G->getVertexSet()) {
+        for (auto e : v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+
+            if (difference > averageDifference) {
+                // Try to redistribute the flow to other edges
+                for (auto v2 : pipes_G->getVertexSet()) {
+                    for (auto e2 : v2->getAdj()) {
+                        double otherDifference = e2->getWeight() - e2->getFlow();
+
+                        if (otherDifference < averageDifference) {
+                            double transfer = min(difference - averageDifference, averageDifference - otherDifference);
+                            e->setFlow(e->getFlow() + transfer);
+                            e2->setFlow(e2->getFlow() - transfer);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Recalculate the metrics
+    totalDifference = 0;
+    maxDifference = 0;
+    variance = 0;
+
+    for (auto v : pipes_G->getVertexSet()) {
+        for (auto e : v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+            totalDifference += difference;
+            maxDifference = max(maxDifference, difference);
+        }
+    }
+
+    averageDifference = totalDifference / count;
+
+    for (auto v : pipes_G->getVertexSet()) {
+        for (auto e : v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+            variance += pow(difference - averageDifference, 2);
+        }
+    }
+
+    variance /= count;
+
+    cout << "Final metrics:" << endl;
+    cout << "Average difference: " << averageDifference << endl;
+    cout << "Variance: " << variance << endl;
+    cout << "Max difference: " << maxDifference << endl;
 }

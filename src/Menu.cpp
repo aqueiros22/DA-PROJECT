@@ -4,28 +4,30 @@
 
 #include "../headers/Menu.h"
 
-void action1(Data& data) {
-    data.printCities(data.getCities());
-}
 
-void action2(Data& data) {
-    data.printStations(data.getStations());
-}
-void action3(Data& data) {
-    data.printReservoirs(data.getReservoirs());
-}
-void action4(Data& data) {
-    data.printPipes(data.getPipes());
-}
-void action5(Data& data) {
+void maxflow(Data& data) {
     string target;
+    char choice;
 
-    cout << "Enter the target city code: ";
-    cin >> target;
-    cout << "Maximum flow from " << " to " << target  << ": " <<
-    data.edmondsKarpMaxFlow(data.getGraph(), target) << endl;
+    cout << "Do you want to calculate the maximum flow for a single city or for all cities? (s/a): ";
+    cin >> choice;
+
+    if (choice == 's' || choice == 'S') {
+        cout << "Enter the target city code: ";
+        cin >> target;
+        if (data.getGraph()->findVertex(target) == nullptr) {
+            cout << "Invalid city code. Please try again." << endl;
+            return;
+        }
+        cout << "Maximum flow to " << target  << ": " <<
+             data.edmondsKarpMaxFlow(data.getGraph(), target) << endl;
+    } else if (choice == 'a' || choice == 'A') {
+        data.maxFlowToAllCities(data.getGraph());
+    } else {
+        cout << "Invalid choice. Please try again." << endl;
+    }
 }
-void action6(Data& data) {
+void watersuply(Data& data) {
     std::map<string, double> deficitCities = data.checkWaterSupply();
 
     if (deficitCities.empty()) {
@@ -39,15 +41,9 @@ void action6(Data& data) {
 }
 
 Menu::Menu() {
-    this->addItem("Lista de cidades", [this]() { action1(this->data); });
-    this->addItem("Lista de Estações", [this]() { action2(this->data); });
-    this->addItem("Lista de Reservatórios", [this]() { action3(this->data); });
-    this->addItem("Lista de Pipes", [this]() { action4(this->data); });
-    this->addItem("Maxflow", [this]() { action5(this->data); });
-    this->addItem("Maxflow to all cities", [this]() { this->data.maxFlowToAllCities(this->data.getGraph()); });
-    this->addItem("Check water supply", [this]() { action6(this->data); });
-
-
+    this->addItem("Maxflow", [this]() { maxflow(this->data); });
+    this->addItem("Check water supply", [this]() { watersuply(this->data); });
+    this->addItem("Balance load", [this]() { this->data.balanceLoad(); });
     }
 
 void Menu::addItem(const std::string& label, const std::function<void()>& action) {
