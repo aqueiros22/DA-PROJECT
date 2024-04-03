@@ -247,13 +247,9 @@ double Data::edmondsKarpMaxFlow(Graph<string> *g, string target) {
 
     createSuperSourceAndSink(g);
 
-    Vertex<string>* s = g->findVertex(superSource);
-    if (s == nullptr)
-        throw std::logic_error("Invalid super source vertex");
-
-    Vertex<string>* t = g->findVertex(superSink);
+    Vertex<string>* t = g->findVertex(target);
     if (t == nullptr)
-        throw std::logic_error("Invalid super sink vertex");
+        throw std::logic_error("Invalid target vertex");
 
     // Initialize the flow to 0 for all edges
     for (auto v : g->getVertexSet()) {
@@ -262,14 +258,27 @@ double Data::edmondsKarpMaxFlow(Graph<string> *g, string target) {
         }
     }
 
-    double maxFlow = 0;
-    for (auto v : g->getVertexSet()) {
-        v->setVisited(false);
+    // Iterate over each reservoir as a source
+    for (auto s : reservoirs_) {
+        Vertex<string>* source = g->findVertex(s.first);
+        if (source != nullptr && source != t) {
+            // Reset the visited flag for each vertex
+            for (auto v : g->getVertexSet()) {
+                v->setVisited(false);
+            }
+            // Run the Edmonds-Karp algorithm for the current source
+            while (findAugmentingPath(g, source, t)) {
+                double f = findMinResidualAlongPath(source, t);
+                augmentFlowAlongPath(source, t, f);
+            }
+        }
     }
-    while (findAugmentingPath(g, s, t)) {
-        double f = findMinResidualAlongPath(s, t);
-        augmentFlowAlongPath(s, t, f);
-        maxFlow += f;
+    double maxFlow = 0;
+    for (auto e : t->getIncoming()) {
+        maxFlow += e->getFlow();
+    }
+    if(maxFlow > cities_[target]->getDemand()){
+        maxFlow = cities_[target]->getDemand();
     }
     removeSuperSourceAndSink(g);
 
