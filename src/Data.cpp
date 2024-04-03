@@ -416,6 +416,25 @@ void Data::balanceLoad() {
     cout << "Variance: " << variance << endl;
     cout << "Max difference: " << maxDifference << endl;
 }
+std::map<string, double> Data::removeReservoirAndCheckSupply(string reservoirCode) {
+    std::map<string, double> initialDeficitCities = checkWaterSupply();
+
+    pipes_G->removeVertex(reservoirCode);
+    reservoirs_.erase(reservoirCode);
+
+    std::map<string, double> deficitCities = checkWaterSupply();
+
+    std::map<string, double> affectedCities;
+
+    for (const auto& cityPair : deficitCities) {
+        if (initialDeficitCities.find(cityPair.first) == initialDeficitCities.end() || cityPair.second > initialDeficitCities[cityPair.first]) {
+            affectedCities[cityPair.first] = cityPair.second;
+        }
+    }
+
+    reset();
+    return affectedCities;
+}
 
 std::map<string, double> Data::removeStationAndCheckSupply(string stationCode) {
 

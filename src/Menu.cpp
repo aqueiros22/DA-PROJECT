@@ -39,6 +39,24 @@ void watersuply(Data& data) {
         }
     }
 }
+void removeReservoir(Data& data) {
+    string reservoirCode;
+    cout << "Enter the code of the reservoir to remove: ";
+    cin >> reservoirCode;
+    if (data.getReservoirs().find(reservoirCode) == data.getReservoirs().end()) {
+        cout << "Invalid station code. Please try again." << endl;
+        return;
+    }
+    std::map<string, double> affectedCities = data.removeReservoirAndCheckSupply(reservoirCode);
+    if (!affectedCities.empty()) {
+        cout << "When station " << reservoirCode << " is removed, the following cities are affected:" << endl;
+        for (const auto& cityPair : affectedCities) {
+            cout << "City: " << cityPair.first << ", Deficit: " << cityPair.second << endl;
+        }
+    } else {
+        cout << "When station " << reservoirCode << " is removed, no cities are affected." << endl;
+    }
+}
 
 void removeStation(Data& data) {
     string stationCode;
@@ -58,6 +76,7 @@ void removeStation(Data& data) {
         cout << "When station " << stationCode << " is removed, no cities are affected." << endl;
     }
 }
+
 void rupturePipeline(Data& data) {
     string servicePointA, servicePointB;
     cout << "Enter the code of the source service point: ";
@@ -91,6 +110,7 @@ Menu::Menu() {
     this->addItem("Maxflow", [this]() { maxflow(this->data); });
     this->addItem("Check water supply", [this]() { watersuply(this->data); });
     this->addItem("Balance load", [this]() { this->data.balanceLoad(); });
+    this->addItem("Remove reservoir and check supply", [this]() { removeReservoir(this->data); });
     this->addItem("Remove station and check supply", [this]() { removeStation(this->data); });
     this->addItem("Rupture pipeline and check supply", [this]() { rupturePipeline(this->data); });
 }

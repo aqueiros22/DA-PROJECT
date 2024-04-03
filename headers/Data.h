@@ -56,6 +56,7 @@ public:
     void maxFlowToAllCities(Graph<string> *g);
     std::map<string, double> checkWaterSupply();
     void balanceLoad();
+    std::map<string, double> removeReservoirAndCheckSupply(string reservoirCode);
     std::map<string, double> removeStationAndCheckSupply(string stationCode);
     std::map<string, double> rupturePipelineAndCheckSupply(string servicePointA, string servicePointB);
     void reset();
