@@ -241,9 +241,19 @@ void Data::augmentFlowAlongPath(Vertex<string> *s, Vertex<string> *t, double f) 
     }
 }
 double Data::edmondsKarpMaxFlow(Graph<string> *g, string target) {
-    Vertex<string>* t = g->findVertex(target);
+    string superSource = "superSource";
+    string superSink = "superSink";
+
+
+    createSuperSourceAndSink(g);
+
+    Vertex<string>* s = g->findVertex(superSource);
+    if (s == nullptr)
+        throw std::logic_error("Invalid super source vertex");
+
+    Vertex<string>* t = g->findVertex(superSink);
     if (t == nullptr)
-        throw std::logic_error("Invalid target vertex");
+        throw std::logic_error("Invalid super sink vertex");
 
     // Initialize the flow to 0 for all edges
     for (auto v : g->getVertexSet()) {
@@ -252,28 +262,17 @@ double Data::edmondsKarpMaxFlow(Graph<string> *g, string target) {
         }
     }
 
-    // Iterate over each reservoir as a source
-    for (auto s : reservoirs_) {
-        Vertex<string>* source = g->findVertex(s.first);
-        if (source != nullptr && source != t) {
-            // Reset the visited flag for each vertex
-            for (auto v : g->getVertexSet()) {
-                v->setVisited(false);
-            }
-            // Run the Edmonds-Karp algorithm for the current source
-            while (findAugmentingPath(g, source, t)) {
-                double f = min(double(s.second->getMaxDelivery()) , findMinResidualAlongPath(source, t));
-                augmentFlowAlongPath(source, t, f);
-            }
-        }
-    }
     double maxFlow = 0;
-    for (auto e : t->getIncoming()) {
-        maxFlow += e->getFlow();
+    for (auto v : g->getVertexSet()) {
+        v->setVisited(false);
     }
-    if(maxFlow > cities_[target]->getDemand()){
-        maxFlow = cities_[target]->getDemand();
+    while (findAugmentingPath(g, s, t)) {
+        double f = findMinResidualAlongPath(s, t);
+        augmentFlowAlongPath(s, t, f);
+        maxFlow += f;
     }
+    removeSuperSourceAndSink(g);
+
 
     return maxFlow;
 }
@@ -281,12 +280,9 @@ double Data::edmondsKarpMaxFlow(Graph<string> *g, string target) {
 void Data::maxFlowToAllCities(Graph<string> *g) {
     double totalMaxFlow = 0;
 
-    // Insert cities into a vector
     vector<pair<string, City*>> cities(cities_.begin(), cities_.end());
 
-    // Sort cities by code
     sort(cities.begin(), cities.end(), [](const pair<string, City*>& a, const pair<string, City*>& b) {
-        // Extract the number from the city code and use it for comparison
         int numA = stoi(a.first.substr(2));
         int numB = stoi(b.first.substr(2));
         return numA < numB;
@@ -297,11 +293,9 @@ void Data::maxFlowToAllCities(Graph<string> *g) {
         double cityMaxFlow = edmondsKarpMaxFlow(g, cityCode);
         totalMaxFlow += cityMaxFlow;
 
-        // Print the city and its max flow
         cout << "City: " << pair.first << ", Max Flow: " << cityMaxFlow << endl;
     }
 
-    // Print the total max flow
     cout << "Total Max Flow: " << totalMaxFlow << endl;
 }
 
@@ -310,19 +304,15 @@ void Data::maxFlowToAllCities(Graph<string> *g) {
 std::map<string, double> Data::checkWaterSupply() {
     std::map<string, double> deficitCities;
 
-    // Iterate over each city
     for (const auto& cityPair : cities_) {
         string cityCode = cityPair.first;
         double cityDemand = cityPair.second->getDemand();
 
-        // Calculate the maximum flow from all reservoirs to the city
+
         double maxFlow = 0;
         for (const auto& reservoirPair : reservoirs_) {
             string reservoirCode = reservoirPair.first;
             maxFlow = edmondsKarpMaxFlow(pipes_G, cityCode);
-
-
-            // If the maximum flow is less than the demand of the city, add the city to the deficit map
             if (maxFlow < cityDemand) {
                 deficitCities[cityCode] = cityDemand - maxFlow;
             }
@@ -332,7 +322,7 @@ std::map<string, double> Data::checkWaterSupply() {
     return deficitCities;
 }
 void Data::balanceLoad() {
-    // Calculate the initial metrics
+
     double totalDifference = 0;
     double maxDifference = 0;
     int count = 0;
@@ -357,6 +347,7 @@ void Data::balanceLoad() {
     }
 
     variance = variance / count;
+    variance = sqrt(variance);
 
     cout << "Initial metrics:" << endl;
     cout << "Average difference: " << averageDifference << endl;
@@ -385,20 +376,21 @@ void Data::balanceLoad() {
         }
     }
 
-    // Recalculate the metrics
     totalDifference = 0;
     maxDifference = 0;
-    variance = 0;
+    count = 0;
 
     for (auto v : pipes_G->getVertexSet()) {
         for (auto e : v->getAdj()) {
             double difference = e->getWeight() - e->getFlow();
             totalDifference += difference;
             maxDifference = max(maxDifference, difference);
+            count++;
         }
     }
 
     averageDifference = totalDifference / count;
+    variance = 0;
 
     for (auto v : pipes_G->getVertexSet()) {
         for (auto e : v->getAdj()) {
@@ -407,10 +399,34 @@ void Data::balanceLoad() {
         }
     }
 
-    variance /= count;
+    variance = variance / count;
+    variance = sqrt(variance);
 
     cout << "Final metrics:" << endl;
     cout << "Average difference: " << averageDifference << endl;
     cout << "Variance: " << variance << endl;
     cout << "Max difference: " << maxDifference << endl;
+}
+void Data::createSuperSourceAndSink(Graph<string> *g){
+    string superSource = "superSource";
+    string superSink = "superSink";
+
+    g->addVertex(superSource);
+    g->addVertex(superSink);
+    for (const auto &pair : reservoirs_) {
+        string reservoirCode = pair.first;
+        g->addEdge(superSource, reservoirCode, pair.second->getMaxDelivery());
+    }
+
+    for (const auto &pair : cities_) {
+        string cityCode = pair.first;
+        g->addEdge(cityCode, superSink, pair.second->getDemand());
+    }
+}
+void Data::removeSuperSourceAndSink(Graph<string> *g) {
+    string superSource = "superSource";
+    string superSink = "superSink";
+
+    g->removeVertex(superSource);
+    g->removeVertex(superSink);
 }
