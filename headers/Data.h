@@ -57,6 +57,9 @@ public:
     void destroySuperSourceandSink(Graph<string> *g);
     std::map<string, double> getMaxFlowForEachCity();
     void printMaxFlowForEachCity();
+    void printReservoirEdgesAndFlows();
+    void printSuperSourceEdgesAndFlows();
+
     void run();
 };
 

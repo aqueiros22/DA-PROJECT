@@ -93,8 +93,7 @@ void Data::read_pipes() {
             if(pipe->getDirection()==1){
                 pipes_G->addEdge(servicep_a, servicep_b, capacity);
             } else {
-                pipes_G->addEdge(servicep_a, servicep_b, capacity);
-                pipes_G->addEdge(servicep_b, servicep_a, capacity);
+                pipes_G->addBidirectionalEdge(servicep_a, servicep_b, capacity);
             }
 
         }
@@ -264,6 +263,7 @@ void Data::createSuperSourceandSink(Graph<string> *g) {
         g->addEdge(city.first, "superSink" , city.second->getDemand());
     }
     for(const auto& reservoir : reservoirs_){
+        cout << "Reservoir: " << reservoir.first << " Max Delivery: " << reservoir.second->getMaxDelivery() << endl;
         g->addEdge("superSource", reservoir.first, reservoir.second->getMaxDelivery());
     }
 }
@@ -274,7 +274,9 @@ void Data::destroySuperSourceandSink(Graph<string> *g) {
 void Data::run(){
     createSuperSourceandSink(pipes_G);
     edmondsKarpMaxFlow(pipes_G, "superSource", "superSink");
-    destroySuperSourceandSink(pipes_G);
+    printReservoirEdgesAndFlows();
+    printSuperSourceEdgesAndFlows();
+
 }
 map<string, double> Data::getMaxFlowForEachCity() {
     run();
@@ -305,4 +307,29 @@ void Data::printMaxFlowForEachCity() {
     }
 
     std::cout << "Total Max Flow: " << totalMaxFlow << std::endl;
+}
+void Data::printReservoirEdgesAndFlows() {
+    for (const auto& reservoirPair : reservoirs_) {
+        string reservoirCode = reservoirPair.first;
+        Vertex<string>* reservoirVertex = pipes_G->findVertex(reservoirCode);
+        double maxFlow = reservoirPair.second->getMaxDelivery();
+
+        std::cout << "Reservoir: " << reservoirCode << ", Max Delivery: " << maxFlow << std::endl;
+
+        for (auto edge : reservoirVertex->getAdj()) {
+            std::cout << "Edge to: " << edge->getDest()->getInfo() << ", Flow: " << edge->getFlow() << std::endl;
+        }
+    }
+}
+void Data::printSuperSourceEdgesAndFlows() {
+    Vertex<string>* superSourceVertex = pipes_G->findVertex("superSource");
+    if (superSourceVertex == nullptr) {
+        throw std::logic_error("Super source vertex not found");
+    }
+
+    std::cout << "Super Source Edges and Flows:\n";
+    for (auto edge : superSourceVertex->getAdj()) {
+        std::cout << "Edge to: " << edge->getDest()->getInfo()
+                  << ", Flow: " << edge->getFlow() << std::endl;
+    }
 }
