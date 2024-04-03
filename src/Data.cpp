@@ -418,28 +418,23 @@ void Data::balanceLoad() {
 }
 
 std::map<string, double> Data::removeStationAndCheckSupply(string stationCode) {
-    std::map<string, double> initialdeficitCities = checkWaterSupply();
 
-    Graph<string>* originalGraph = pipes_G;
-    unordered_multimap<string, Pipe*> originalPipes = pipes_;
-
+    std::map<string, double> initialDeficitCities = checkWaterSupply();
 
     pipes_G->removeVertex(stationCode);
-    pipes_.erase(stationCode);
+    stations_.erase(stationCode);
 
     std::map<string, double> deficitCities = checkWaterSupply();
 
-    pipes_G = originalGraph;
-    pipes_ = originalPipes;
     std::map<string, double> affectedCities;
 
     for (const auto& cityPair : deficitCities) {
 
-        if (initialdeficitCities.find(cityPair.first) == initialdeficitCities.end() || cityPair.second > initialdeficitCities[cityPair.first]) {
+        if (initialDeficitCities.find(cityPair.first) == initialDeficitCities.end() || cityPair.second > initialDeficitCities[cityPair.first]) {
             affectedCities[cityPair.first] = cityPair.second;
         }
     }
-
+    reset();
     return affectedCities;
 }
 
@@ -479,6 +474,23 @@ std::map<string, double> Data::rupturePipelineAndCheckSupply(string servicePoint
             affectedCities[cityPair.first] = cityPair.second;
         }
     }
-
+    reset();
     return affectedCities;
+}
+void Data::reset() {
+
+    delete pipes_G;
+    for (auto& pipePair : pipes_) {
+        delete pipePair.second;
+    }
+    pipes_.clear();
+    cities_.clear();
+    reservoirs_.clear();
+    stations_.clear();
+
+    pipes_G = new Graph<string>();
+    read_stations();
+    read_reservoirs();
+    read_cities();
+    read_pipes();
 }
