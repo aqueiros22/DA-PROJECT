@@ -180,7 +180,7 @@ Graph<string> *Data::getGraph() {
 }
 
 
-void Data::testAndVisit(std::queue< Vertex<string>*> &q, Edge<string> *e, Vertex<string> *w, double residual) {
+void Data::testAndVisit(queue< Vertex<string>*> &q, Edge<string> *e, Vertex<string> *w, double residual) {
     if (! w->isVisited() && residual > 0) {
         w->setVisited(true);
         w->setPath(e);
@@ -194,7 +194,7 @@ bool Data::findAugmentingPath(Graph<string> *g, Vertex<string> *s, Vertex<string
         v->setVisited(false);
     }
     s->setVisited(true);
-    std::queue<Vertex<string> *> q;
+    queue<Vertex<string> *> q;
     q.push(s);
     while( ! q.empty() && ! t->isVisited()) {
         auto v = q.front();
@@ -309,8 +309,8 @@ void Data::maxFlowToAllCities(Graph<string> *g) {
 
 
 
-std::map<string, double> Data::checkWaterSupply() {
-    std::map<string, double> deficitCities;
+map<string, double> Data::checkWaterSupply() {
+    map<string, double> deficitCities;
 
     for (const auto& cityPair : cities_) {
         string cityCode = cityPair.first;
@@ -416,15 +416,15 @@ void Data::balanceLoad() {
     cout << "Variance: " << variance << endl;
     cout << "Max difference: " << maxDifference << endl;
 }
-std::map<string, double> Data::removeReservoirAndCheckSupply(string reservoirCode) {
-    std::map<string, double> initialDeficitCities = checkWaterSupply();
+map<string, double> Data::removeReservoirAndCheckSupply(string reservoirCode) {
+    map<string, double> initialDeficitCities = checkWaterSupply();
 
     pipes_G->removeVertex(reservoirCode);
     reservoirs_.erase(reservoirCode);
 
-    std::map<string, double> deficitCities = checkWaterSupply();
+    map<string, double> deficitCities = checkWaterSupply();
 
-    std::map<string, double> affectedCities;
+    map<string, double> affectedCities;
 
     for (const auto& cityPair : deficitCities) {
         if (initialDeficitCities.find(cityPair.first) == initialDeficitCities.end() || cityPair.second > initialDeficitCities[cityPair.first]) {
@@ -436,16 +436,16 @@ std::map<string, double> Data::removeReservoirAndCheckSupply(string reservoirCod
     return affectedCities;
 }
 
-std::map<string, double> Data::removeStationAndCheckSupply(string stationCode) {
+map<string, double> Data::removeStationAndCheckSupply(string stationCode) {
 
-    std::map<string, double> initialDeficitCities = checkWaterSupply();
+    map<string, double> initialDeficitCities = checkWaterSupply();
 
     pipes_G->removeVertex(stationCode);
     stations_.erase(stationCode);
 
-    std::map<string, double> deficitCities = checkWaterSupply();
+    map<string, double> deficitCities = checkWaterSupply();
 
-    std::map<string, double> affectedCities;
+    map<string, double> affectedCities;
 
     for (const auto& cityPair : deficitCities) {
 
@@ -458,9 +458,8 @@ std::map<string, double> Data::removeStationAndCheckSupply(string stationCode) {
 }
 
 
-std::map<string, double> Data::rupturePipelineAndCheckSupply(std::vector<std::pair<string, string>> pipesToRupture) {
-    std::map<string, double> initialdeficitCities = checkWaterSupply();
-    // Save the current state of the graph and the pipes
+map<string, double> Data::rupturePipelineAndCheckSupply(vector<pair<string, string>> pipesToRupture) {
+    map<string, double> initialdeficitCities = checkWaterSupply();
     Graph<string>* originalGraph = pipes_G;
     unordered_multimap<string, Pipe*> originalPipes = pipes_;
 
@@ -484,13 +483,12 @@ std::map<string, double> Data::rupturePipelineAndCheckSupply(std::vector<std::pa
         }
     }
 
-    // Check the water supply to all cities
-    std::map<string, double> deficitCities = checkWaterSupply();
 
-    // Restore the graph and the pipes to their original state
+    map<string, double> deficitCities = checkWaterSupply();
+
     pipes_G = originalGraph;
     pipes_ = originalPipes;
-    std::map<string, double> affectedCities;
+    map<string, double> affectedCities;
 
     for (const auto& cityPair : deficitCities) {
         if (initialdeficitCities.find(cityPair.first) == initialdeficitCities.end() || cityPair.second > initialdeficitCities[cityPair.first]) {

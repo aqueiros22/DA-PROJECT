@@ -29,7 +29,7 @@ using namespace std;
 class Data {
 private:
     Graph<string>* pipes_G;
-    static bool string_to_bool(const std::string& str);
+    static bool string_to_bool(const string& str);
     unordered_map<string, City*> cities_;
     unordered_map<string, Reservoir*> reservoirs_;
     unordered_map<string, Stations*> stations_;
@@ -48,17 +48,17 @@ public:
     Graph<string>* getGraph();
 
 
-    void testAndVisit(std::queue< Vertex<string>*> &q, Edge<string> *e, Vertex<string> *w, double residual);
+    void testAndVisit(queue< Vertex<string>*> &q, Edge<string> *e, Vertex<string> *w, double residual);
     bool findAugmentingPath(Graph<string> *g, Vertex<string> *s, Vertex<string> *t);
     double findMinResidualAlongPath(Vertex<string> *s, Vertex<string> *t);
     void augmentFlowAlongPath(Vertex<string> *s, Vertex<string> *t, double f);
     double edmondsKarpMaxFlow(Graph<string> *g, string target);
     void maxFlowToAllCities(Graph<string> *g);
-    std::map<string, double> checkWaterSupply();
+    map<string, double> checkWaterSupply();
     void balanceLoad();
-    std::map<string, double> removeReservoirAndCheckSupply(string reservoirCode);
-    std::map<string, double> removeStationAndCheckSupply(string stationCode);
-    std::map<string, double> rupturePipelineAndCheckSupply(std::vector<std::pair<string, string>> pipesToRupture);
+    map<string, double> removeReservoirAndCheckSupply(string reservoirCode);
+    map<string, double> removeStationAndCheckSupply(string stationCode);
+    map<string, double> rupturePipelineAndCheckSupply(vector<pair<string, string>> pipesToRupture);
     void reset();
 };
 

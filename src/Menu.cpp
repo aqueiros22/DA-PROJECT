@@ -28,7 +28,7 @@ void maxflow(Data& data) {
     }
 }
 void watersuply(Data& data) {
-    std::map<string, double> deficitCities = data.checkWaterSupply();
+    map<string, double> deficitCities = data.checkWaterSupply();
 
     if (deficitCities.empty()) {
         cout << "All cities can be supplied with the desired water rate level." << endl;
@@ -47,7 +47,7 @@ void removeReservoir(Data& data) {
         cout << "Invalid station code. Please try again." << endl;
         return;
     }
-    std::map<string, double> affectedCities = data.removeReservoirAndCheckSupply(reservoirCode);
+    map<string, double> affectedCities = data.removeReservoirAndCheckSupply(reservoirCode);
     if (!affectedCities.empty()) {
         cout << "When station " << reservoirCode << " is removed, the following cities are affected:" << endl;
         for (const auto& cityPair : affectedCities) {
@@ -66,7 +66,7 @@ void removeStation(Data& data) {
         cout << "Invalid station code. Please try again." << endl;
         return;
     }
-    std::map<string, double> affectedCities = data.removeStationAndCheckSupply(stationCode);
+    map<string, double> affectedCities = data.removeStationAndCheckSupply(stationCode);
     if (!affectedCities.empty()) {
         cout << "When station " << stationCode << " is removed, the following cities are affected:" << endl;
         for (const auto& cityPair : affectedCities) {
@@ -82,7 +82,7 @@ void rupturePipeline(Data& data) {
     cout << "Enter the number of pipelines to rupture: ";
     cin >> numPipes;
 
-    std::vector<std::pair<string, string>> pipesToRupture;
+    vector<pair<string, string>> pipesToRupture;
     for (int i = 0; i < numPipes; i++) {
         string servicePointA, servicePointB;
         cout << "Enter the code of the source service point for pipe " << i+1 << ": ";
@@ -92,7 +92,7 @@ void rupturePipeline(Data& data) {
         pipesToRupture.push_back({servicePointA, servicePointB});
     }
 
-    std::map<string, double> affectedCities = data.rupturePipelineAndCheckSupply(pipesToRupture);
+    map<string, double> affectedCities = data.rupturePipelineAndCheckSupply(pipesToRupture);
     if (!affectedCities.empty()) {
         cout << "When the specified pipelines are ruptured, the following cities are affected:" << endl;
         for (const auto& cityPair : affectedCities) {
@@ -112,29 +112,29 @@ Menu::Menu() {
     this->addItem("Rupture pipeline and check supply", [this]() { rupturePipeline(this->data); });
 }
 
-void Menu::addItem(const std::string& label, const std::function<void()>& action) {
+void Menu::addItem(const string& label, const function<void()>& action) {
     this->menuItems.push_back(std::make_pair(label, action));
 
 }
 
 void Menu::display() const {
-    std::cout << "Menu:\n";
+    cout << "Menu:\n";
     for (size_t i = 0; i < this->menuItems.size(); ++i) {
-        std::cout << i + 1 << ". " << this->menuItems[i].first << '\n';
+        cout << i + 1 << ". " << this->menuItems[i].first << '\n';
     }
-    std::cout << "0. Exit\n";
+    cout << "0. Exit\n";
 }
 
 void Menu::executeChoice(int choice) const {
     if (choice >= 0 && static_cast<size_t>(choice) <= this->menuItems.size()) {
         if (choice == 0) {
-            std::cout << "Exiting...\n";
+            cout << "Exiting...\n";
         } else {
-            std::cout << "Executing: " << this->menuItems[choice - 1].first << '\n';
+            cout << "Executing: " << this->menuItems[choice - 1].first << '\n';
             this->menuItems[choice - 1].second(); // Call the corresponding action
         }
     } else {
-        std::cout << "Invalid choice. Please try again.\n";
+        cout << "Invalid choice. Please try again.\n";
     }
 }
 
@@ -142,8 +142,8 @@ void Menu::run() const {
     int choice;
     do {
         this->display();
-        std::cout << "Enter your choice (0 to exit): ";
-        std::cin >> choice;
+        cout << "Enter your choice (0 to exit): ";
+        cin >> choice;
         this->executeChoice(choice);
     } while (choice != 0);
 }
