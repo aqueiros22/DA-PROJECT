@@ -1,4 +1,4 @@
-# Install script for directory: /home/aqueiros_22/CLionProjects/untitled1/DA-Project/csv
+# Install script for directory: /home/aqueiros_22/CLionProjects/untitled/DA-Project/csv
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -50,5 +50,5 @@ endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
-file(WRITE "/home/aqueiros_22/CLionProjects/untitled1/DA-Project/csv/cmake-build-debug/${CMAKE_INSTALL_MANIFEST}"
+file(WRITE "/home/aqueiros_22/CLionProjects/untitled/DA-Project/csv/cmake-build-debug/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")

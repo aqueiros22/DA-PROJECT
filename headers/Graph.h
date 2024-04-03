@@ -71,6 +71,7 @@ public:
 
     Vertex<T> * getDest() const;
     double getWeight() const;
+    void setWeight(double weight);
     bool isSelected() const;
     Vertex<T> * getOrig() const;
     Edge<T> *getReverse() const;
@@ -303,6 +304,10 @@ Vertex<T> * Edge<T>::getDest() const {
 template <class T>
 double Edge<T>::getWeight() const {
     return this->weight;
+}
+template <class T>
+void Edge<T>::setWeight(double weight){
+    this->weight = weight;
 }
 
 template <class T>

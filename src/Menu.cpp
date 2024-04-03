@@ -40,11 +40,60 @@ void watersuply(Data& data) {
     }
 }
 
+void removeStation(Data& data) {
+    string stationCode;
+    cout << "Enter the code of the station to remove: ";
+    cin >> stationCode;
+    if (data.getStations().find(stationCode) == data.getStations().end()) {
+        cout << "Invalid station code. Please try again." << endl;
+        return;
+    }
+    std::map<string, double> affectedCities = data.removeStationAndCheckSupply(stationCode);
+    if (!affectedCities.empty()) {
+        cout << "When station " << stationCode << " is removed, the following cities are affected:" << endl;
+        for (const auto& cityPair : affectedCities) {
+            cout << "City: " << cityPair.first << ", Deficit: " << cityPair.second << endl;
+        }
+    } else {
+        cout << "When station " << stationCode << " is removed, no cities are affected." << endl;
+    }
+}
+void rupturePipeline(Data& data) {
+    string servicePointA, servicePointB;
+    cout << "Enter the code of the source service point: ";
+    cin >> servicePointA;
+    cout << "Enter the code of the sink service point: ";
+    cin >> servicePointB;
+    bool pipeExists = false;
+    for (auto i : data.getPipes()){
+        if (i.second->getServicePointB() == servicePointB || i.second->getServicePointA() == servicePointA){
+            pipeExists = true;
+            break;
+        }
+    }
+    if (!pipeExists){
+        cout << "Invalid service point identifier. Please try again." << endl;
+        return;
+    }
+
+    std::map<string, double> affectedCities = data.rupturePipelineAndCheckSupply(servicePointA, servicePointB);
+    if (!affectedCities.empty()) {
+        cout << "When the pipeline between " << servicePointA << " and " << servicePointB << " is ruptured, the following cities are affected:" << endl;
+        for (const auto& cityPair : affectedCities) {
+            cout << "City: " << cityPair.first << ", Deficit: " << cityPair.second << endl;
+        }
+    } else {
+        cout << "When the pipeline between " << servicePointA << " and " << servicePointB << " is ruptured, no cities are affected." << endl;
+    }
+}
+
 Menu::Menu() {
     this->addItem("Maxflow", [this]() { maxflow(this->data); });
     this->addItem("Check water supply", [this]() { watersuply(this->data); });
     this->addItem("Balance load", [this]() { this->data.balanceLoad(); });
-    }
+    this->addItem("Remove station and check supply", [this]() { removeStation(this->data); });
+    this->addItem("Rupture pipeline and check supply", [this]() { rupturePipeline(this->data); });
+}
 
 void Menu::addItem(const std::string& label, const std::function<void()>& action) {
     this->menuItems.push_back(std::make_pair(label, action));

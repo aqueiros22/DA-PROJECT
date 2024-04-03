@@ -241,12 +241,6 @@ void Data::augmentFlowAlongPath(Vertex<string> *s, Vertex<string> *t, double f) 
     }
 }
 double Data::edmondsKarpMaxFlow(Graph<string> *g, string target) {
-    string superSource = "superSource";
-    string superSink = "superSink";
-
-
-    createSuperSourceAndSink(g);
-
     Vertex<string>* t = g->findVertex(target);
     if (t == nullptr)
         throw std::logic_error("Invalid target vertex");
@@ -258,18 +252,25 @@ double Data::edmondsKarpMaxFlow(Graph<string> *g, string target) {
         }
     }
 
-    // Iterate over each reservoir as a source
     for (auto s : reservoirs_) {
         Vertex<string>* source = g->findVertex(s.first);
         if (source != nullptr && source != t) {
-            // Reset the visited flag for each vertex
             for (auto v : g->getVertexSet()) {
                 v->setVisited(false);
             }
-            // Run the Edmonds-Karp algorithm for the current source
+            double maxDelivery = reservoirs_[s.first]->getMaxDelivery();
+            double totalFlow = 0;
+
             while (findAugmentingPath(g, source, t)) {
-                double f = findMinResidualAlongPath(source, t);
+
+                double remainingCapacity = maxDelivery - totalFlow;
+                double f = min(findMinResidualAlongPath(source, t), remainingCapacity);
                 augmentFlowAlongPath(source, t, f);
+
+                totalFlow += f;
+                if (totalFlow >= maxDelivery) {
+                    break;
+                }
             }
         }
     }
@@ -280,8 +281,6 @@ double Data::edmondsKarpMaxFlow(Graph<string> *g, string target) {
     if(maxFlow > cities_[target]->getDemand()){
         maxFlow = cities_[target]->getDemand();
     }
-    removeSuperSourceAndSink(g);
-
 
     return maxFlow;
 }
@@ -330,6 +329,7 @@ std::map<string, double> Data::checkWaterSupply() {
 
     return deficitCities;
 }
+
 void Data::balanceLoad() {
 
     double totalDifference = 0;
@@ -416,26 +416,69 @@ void Data::balanceLoad() {
     cout << "Variance: " << variance << endl;
     cout << "Max difference: " << maxDifference << endl;
 }
-void Data::createSuperSourceAndSink(Graph<string> *g){
-    string superSource = "superSource";
-    string superSink = "superSink";
 
-    g->addVertex(superSource);
-    g->addVertex(superSink);
-    for (const auto &pair : reservoirs_) {
-        string reservoirCode = pair.first;
-        g->addEdge(superSource, reservoirCode, pair.second->getMaxDelivery());
+std::map<string, double> Data::removeStationAndCheckSupply(string stationCode) {
+    std::map<string, double> initialdeficitCities = checkWaterSupply();
+
+    Graph<string>* originalGraph = pipes_G;
+    unordered_multimap<string, Pipe*> originalPipes = pipes_;
+
+
+    pipes_G->removeVertex(stationCode);
+    pipes_.erase(stationCode);
+
+    std::map<string, double> deficitCities = checkWaterSupply();
+
+    pipes_G = originalGraph;
+    pipes_ = originalPipes;
+    std::map<string, double> affectedCities;
+
+    for (const auto& cityPair : deficitCities) {
+
+        if (initialdeficitCities.find(cityPair.first) == initialdeficitCities.end() || cityPair.second > initialdeficitCities[cityPair.first]) {
+            affectedCities[cityPair.first] = cityPair.second;
+        }
     }
 
-    for (const auto &pair : cities_) {
-        string cityCode = pair.first;
-        g->addEdge(cityCode, superSink, pair.second->getDemand());
-    }
+    return affectedCities;
 }
-void Data::removeSuperSourceAndSink(Graph<string> *g) {
-    string superSource = "superSource";
-    string superSink = "superSink";
 
-    g->removeVertex(superSource);
-    g->removeVertex(superSink);
+
+std::map<string, double> Data::rupturePipelineAndCheckSupply(string servicePointA, string servicePointB) {
+    std::map<string, double> initialdeficitCities = checkWaterSupply();
+    // Save the current state of the graph and the pipes
+    Graph<string>* originalGraph = pipes_G;
+    unordered_multimap<string, Pipe*> originalPipes = pipes_;
+
+    for(auto e: pipes_G->getVertexSet()){
+        for(auto edge: e->getAdj()){
+            if(edge->getDest()->getInfo() == servicePointB && edge->getOrig()->getInfo() == servicePointA){
+                edge->setFlow(0);
+                edge->setWeight(0);
+            }
+        }
+    }
+    for (auto& pipePair : pipes_) {
+        if (pipePair.first == servicePointA && pipePair.second->getServicePointB() == servicePointB) {
+            pipePair.second->setCapacity(0);
+            break;
+        }
+    }
+
+    // Check the water supply to all cities
+    std::map<string, double> deficitCities = checkWaterSupply();
+
+    // Restore the graph and the pipes to their original state
+    pipes_G = originalGraph;
+    pipes_ = originalPipes;
+    std::map<string, double> affectedCities;
+
+    for (const auto& cityPair : deficitCities) {
+
+        if (initialdeficitCities.find(cityPair.first) == initialdeficitCities.end() || cityPair.second > initialdeficitCities[cityPair.first]) {
+            affectedCities[cityPair.first] = cityPair.second;
+        }
+    }
+
+    return affectedCities;
 }
