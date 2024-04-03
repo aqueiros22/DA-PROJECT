@@ -58,7 +58,7 @@ public:
     void balanceLoad();
     std::map<string, double> removeReservoirAndCheckSupply(string reservoirCode);
     std::map<string, double> removeStationAndCheckSupply(string stationCode);
-    std::map<string, double> rupturePipelineAndCheckSupply(string servicePointA, string servicePointB);
+    std::map<string, double> rupturePipelineAndCheckSupply(std::vector<std::pair<string, string>> pipesToRupture);
     void reset();
 };
 

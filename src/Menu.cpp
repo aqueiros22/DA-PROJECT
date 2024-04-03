@@ -78,31 +78,28 @@ void removeStation(Data& data) {
 }
 
 void rupturePipeline(Data& data) {
-    string servicePointA, servicePointB;
-    cout << "Enter the code of the source service point: ";
-    cin >> servicePointA;
-    cout << "Enter the code of the sink service point: ";
-    cin >> servicePointB;
-    bool pipeExists = false;
-    for (auto i : data.getPipes()){
-        if (i.second->getServicePointB() == servicePointB || i.second->getServicePointA() == servicePointA){
-            pipeExists = true;
-            break;
-        }
-    }
-    if (!pipeExists){
-        cout << "Invalid service point identifier. Please try again." << endl;
-        return;
+    int numPipes;
+    cout << "Enter the number of pipelines to rupture: ";
+    cin >> numPipes;
+
+    std::vector<std::pair<string, string>> pipesToRupture;
+    for (int i = 0; i < numPipes; i++) {
+        string servicePointA, servicePointB;
+        cout << "Enter the code of the source service point for pipe " << i+1 << ": ";
+        cin >> servicePointA;
+        cout << "Enter the code of the sink service point for pipe " << i+1 << ": ";
+        cin >> servicePointB;
+        pipesToRupture.push_back({servicePointA, servicePointB});
     }
 
-    std::map<string, double> affectedCities = data.rupturePipelineAndCheckSupply(servicePointA, servicePointB);
+    std::map<string, double> affectedCities = data.rupturePipelineAndCheckSupply(pipesToRupture);
     if (!affectedCities.empty()) {
-        cout << "When the pipeline between " << servicePointA << " and " << servicePointB << " is ruptured, the following cities are affected:" << endl;
+        cout << "When the specified pipelines are ruptured, the following cities are affected:" << endl;
         for (const auto& cityPair : affectedCities) {
             cout << "City: " << cityPair.first << ", Deficit: " << cityPair.second << endl;
         }
     } else {
-        cout << "When the pipeline between " << servicePointA << " and " << servicePointB << " is ruptured, no cities are affected." << endl;
+        cout << "When the specified pipelines are ruptured, no cities are affected." << endl;
     }
 }
 

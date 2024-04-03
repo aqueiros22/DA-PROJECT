@@ -458,24 +458,29 @@ std::map<string, double> Data::removeStationAndCheckSupply(string stationCode) {
 }
 
 
-std::map<string, double> Data::rupturePipelineAndCheckSupply(string servicePointA, string servicePointB) {
+std::map<string, double> Data::rupturePipelineAndCheckSupply(std::vector<std::pair<string, string>> pipesToRupture) {
     std::map<string, double> initialdeficitCities = checkWaterSupply();
     // Save the current state of the graph and the pipes
     Graph<string>* originalGraph = pipes_G;
     unordered_multimap<string, Pipe*> originalPipes = pipes_;
 
-    for(auto e: pipes_G->getVertexSet()){
-        for(auto edge: e->getAdj()){
-            if(edge->getDest()->getInfo() == servicePointB && edge->getOrig()->getInfo() == servicePointA){
-                edge->setFlow(0);
-                edge->setWeight(0);
+    for (const auto& pipe : pipesToRupture) {
+        string servicePointA = pipe.first;
+        string servicePointB = pipe.second;
+
+        for(auto e: pipes_G->getVertexSet()){
+            for(auto edge: e->getAdj()){
+                if(edge->getDest()->getInfo() == servicePointB && edge->getOrig()->getInfo() == servicePointA){
+                    edge->setFlow(0);
+                    edge->setWeight(0);
+                }
             }
         }
-    }
-    for (auto& pipePair : pipes_) {
-        if (pipePair.first == servicePointA && pipePair.second->getServicePointB() == servicePointB) {
-            pipePair.second->setCapacity(0);
-            break;
+        for (auto& pipePair : pipes_) {
+            if (pipePair.first == servicePointA && pipePair.second->getServicePointB() == servicePointB) {
+                pipePair.second->setCapacity(0);
+                break;
+            }
         }
     }
 
@@ -488,7 +493,6 @@ std::map<string, double> Data::rupturePipelineAndCheckSupply(string servicePoint
     std::map<string, double> affectedCities;
 
     for (const auto& cityPair : deficitCities) {
-
         if (initialdeficitCities.find(cityPair.first) == initialdeficitCities.end() || cityPair.second > initialdeficitCities[cityPair.first]) {
             affectedCities[cityPair.first] = cityPair.second;
         }
