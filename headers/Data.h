@@ -52,14 +52,12 @@ public:
     bool findAugmentingPath(Graph<string> *g, Vertex<string> *s, Vertex<string> *t);
     double findMinResidualAlongPath(Vertex<string> *s, Vertex<string> *t);
     void augmentFlowAlongPath(Vertex<string> *s, Vertex<string> *t, double f);
-    double edmondsKarpMaxFlow(Graph<string> *g, string target);
-    void maxFlowToAllCities(Graph<string> *g);
-    map<string, double> checkWaterSupply();
-    void balanceLoad();
-    map<string, double> removeReservoirAndCheckSupply(string reservoirCode);
-    map<string, double> removeStationAndCheckSupply(string stationCode);
-    map<string, double> rupturePipelineAndCheckSupply(vector<pair<string, string>> pipesToRupture);
-    void reset();
+    void edmondsKarpMaxFlow(Graph<string> *g, string source, string target);
+    void createSuperSourceandSink(Graph<string> *g);
+    void destroySuperSourceandSink(Graph<string> *g);
+    std::map<string, double> getMaxFlowForEachCity();
+    void printMaxFlowForEachCity();
+    void run();
 };
 
 
