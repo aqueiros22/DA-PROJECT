@@ -270,7 +270,6 @@ void Data::run(){
     createSuperSourceandSink(pipes_G);
     edmondsKarpMaxFlow(pipes_G, "superSource", "superSink");
     destroySuperSourceandSink(pipes_G);
-
 }
 map<string, double> Data::getMaxFlowForEachCity() {
     run();
@@ -294,9 +293,16 @@ void Data::printMaxFlowForEachCity() {
     std::map<string, double> cityMaxFlows = getMaxFlowForEachCity();
 
     double totalMaxFlow = 0.0;
+    vector<pair<string, double>> cityMaxFlowsVec(cityMaxFlows.begin(), cityMaxFlows.end());
 
-    for (const auto& cityFlowPair : cityMaxFlows) {
-        std::cout << "City: " << cityFlowPair.first << ", Max Flow: " << cityFlowPair.second << std::endl;
+    sort(cityMaxFlowsVec.begin(), cityMaxFlowsVec.end(), [](const pair<string, double>& a, const pair<string, double>& b) {
+        int numA = stoi(a.first.substr(2));
+        int numB = stoi(b.first.substr(2));
+        return numA < numB;
+    });
+
+    for (const auto& cityFlowPair : cityMaxFlowsVec) {
+        cout << "City: " << cityFlowPair.first << ", Max Flow: " << cityFlowPair.second << std::endl;
         totalMaxFlow += cityFlowPair.second;
     }
 
@@ -320,7 +326,7 @@ map<string, double> Data::checkWaterSupply() {
 }
 
 void Data::balanceLoad() {
-
+    run();
     double totalDifference = 0;
     double maxDifference = 0;
     int count = 0;
@@ -404,8 +410,9 @@ void Data::balanceLoad() {
     cout << "Average difference: " << averageDifference << endl;
     cout << "Variance: " << variance << endl;
     cout << "Max difference: " << maxDifference << endl;
+    reset();
 }
-map<string, double> Data::removeReservoirAndCheckSupply(string reservoirCode) {
+map<string, pair<double, double>> Data::removeReservoirAndCheckSupply(string reservoirCode) {
     map<string, double> initialDeficitCities = checkWaterSupply();
 
     pipes_G->removeVertex(reservoirCode);
@@ -413,20 +420,21 @@ map<string, double> Data::removeReservoirAndCheckSupply(string reservoirCode) {
 
     map<string, double> deficitCities = checkWaterSupply();
 
-    map<string, double> affectedCities;
+    map<string, pair<double, double>> affectedCities;
 
     for (const auto& cityPair : deficitCities) {
-        if (initialDeficitCities.find(cityPair.first) == initialDeficitCities.end() || cityPair.second > initialDeficitCities[cityPair.first]) {
-            affectedCities[cityPair.first] = cityPair.second;
+        double initialDeficit = initialDeficitCities.find(cityPair.first) != initialDeficitCities.end() ? initialDeficitCities[cityPair.first] : 0;
+        double additionalDeficit = cityPair.second - initialDeficit;
+        if(additionalDeficit == 0){
+            continue;
         }
+        affectedCities[cityPair.first] = make_pair(additionalDeficit, cityPair.second);
     }
 
     reset();
     return affectedCities;
 }
-
-map<string, double> Data::removeStationAndCheckSupply(string stationCode) {
-
+map<string, pair<double, double>> Data::removeStationAndCheckSupply(string stationCode) {
     map<string, double> initialDeficitCities = checkWaterSupply();
 
     pipes_G->removeVertex(stationCode);
@@ -434,23 +442,25 @@ map<string, double> Data::removeStationAndCheckSupply(string stationCode) {
 
     map<string, double> deficitCities = checkWaterSupply();
 
-    map<string, double> affectedCities;
+    map<string, pair<double, double>> affectedCities;
 
     for (const auto& cityPair : deficitCities) {
-
-        if (initialDeficitCities.find(cityPair.first) == initialDeficitCities.end() || cityPair.second > initialDeficitCities[cityPair.first]) {
-            affectedCities[cityPair.first] = cityPair.second;
+        double initialDeficit = initialDeficitCities.find(cityPair.first) != initialDeficitCities.end() ? initialDeficitCities[cityPair.first] : 0;
+        double additionalDeficit = cityPair.second - initialDeficit;
+        if(additionalDeficit == 0){
+            continue;
         }
+        affectedCities[cityPair.first] = make_pair(additionalDeficit, cityPair.second);
     }
+
     reset();
     return affectedCities;
 }
 
 
-map<string, double> Data::rupturePipelineAndCheckSupply(vector<pair<string, string>> pipesToRupture) {
+map<string, pair<double, double>> Data::rupturePipelineAndCheckSupply(vector<pair<string, string>> pipesToRupture) {
     map<string, double> initialdeficitCities = checkWaterSupply();
-    Graph<string>* originalGraph = pipes_G;
-    unordered_multimap<string, Pipe*> originalPipes = pipes_;
+
 
     for (const auto& pipe : pipesToRupture) {
         string servicePointA = pipe.first;
@@ -486,32 +496,28 @@ map<string, double> Data::rupturePipelineAndCheckSupply(vector<pair<string, stri
         }
     }
 
-
     map<string, double> deficitCities = checkWaterSupply();
 
-    pipes_G = originalGraph;
-    pipes_ = originalPipes;
-    map<string, double> affectedCities;
+    map<string, pair<double, double>> affectedCities;
 
     for (const auto& cityPair : deficitCities) {
-        if (initialdeficitCities.find(cityPair.first) == initialdeficitCities.end() || cityPair.second > initialdeficitCities[cityPair.first]) {
-            affectedCities[cityPair.first] = cityPair.second;
+        double initialDeficit = initialdeficitCities.find(cityPair.first) != initialdeficitCities.end() ? initialdeficitCities[cityPair.first] : 0;
+        double additionalDeficit = cityPair.second - initialDeficit;
+        if(additionalDeficit == 0){
+            continue;
         }
+        affectedCities[cityPair.first] = make_pair(additionalDeficit, cityPair.second);
     }
     reset();
     return affectedCities;
 }
-void Data::reset() {
 
+void Data::reset() {
     delete pipes_G;
-    for (auto& pipePair : pipes_) {
-        delete pipePair.second;
-    }
     pipes_.clear();
     cities_.clear();
     reservoirs_.clear();
     stations_.clear();
-
     pipes_G = new Graph<string>();
     read_stations();
     read_reservoirs();

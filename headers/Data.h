@@ -58,9 +58,9 @@ public:
     map<string, double> checkWaterSupply();
     void printMaxFlowForEachCity();
     void balanceLoad();
-    map<string, double> removeReservoirAndCheckSupply(string reservoirCode);
-    map<string, double> removeStationAndCheckSupply(string stationCode);
-    map<string, double> rupturePipelineAndCheckSupply(vector<pair<string, string>> pipesToRupture);
+    map<string, pair<double, double>> removeReservoirAndCheckSupply(string reservoirCode);
+    map<string, pair<double, double>> removeStationAndCheckSupply(string stationCode);
+    map<string, pair<double, double>> rupturePipelineAndCheckSupply(vector<pair<string, string>> pipesToRupture);
     void reset();
 
     void run();

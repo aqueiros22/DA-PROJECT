@@ -28,7 +28,17 @@ void maxflow(Data& data) {
     }
 }
 void watersuply(Data& data) {
-    map<string, double> deficitCities = data.checkWaterSupply();
+    map<string, double> deficitCitiesMap = data.checkWaterSupply();
+
+
+    vector<pair<string, double>> deficitCities(deficitCitiesMap.begin(), deficitCitiesMap.end());
+
+
+    sort(deficitCities.begin(), deficitCities.end(), [](const pair<string, double>& a, const pair<string, double>& b) {
+        int numA = std::stoi(a.first.substr(2));
+        int numB = std::stoi(b.first.substr(2));
+        return numA < numB;
+    });
 
     if (deficitCities.empty()) {
         cout << "All cities can be supplied with the desired water rate level." << endl;
@@ -47,14 +57,23 @@ void removeReservoir(Data& data) {
         cout << "Invalid station code. Please try again." << endl;
         return;
     }
-    map<string, double> affectedCities = data.removeReservoirAndCheckSupply(reservoirCode);
+    map<string, pair<double, double>> affectedCitiesMap = data.removeReservoirAndCheckSupply(reservoirCode);
+
+    std::vector<std::pair<string, pair<double, double>>> affectedCities(affectedCitiesMap.begin(), affectedCitiesMap.end());
+
+    std::sort(affectedCities.begin(), affectedCities.end(), [](const std::pair<string, pair<double, double>>& a, const std::pair<string, pair<double, double>>& b) {
+        int numA = std::stoi(a.first.substr(2));
+        int numB = std::stoi(b.first.substr(2));
+        return numA < numB;
+    });
+
     if (!affectedCities.empty()) {
-        cout << "When station " << reservoirCode << " is removed, the following cities are affected:" << endl;
+        cout << "When reservoir " << reservoirCode << " is removed, the following cities are affected:" << endl;
         for (const auto& cityPair : affectedCities) {
-            cout << "City: " << cityPair.first << ", Deficit: " << cityPair.second << endl;
+            cout << "City: " << cityPair.first << ", Deficit caused by the reservoir: " << cityPair.second.first << ", Total Deficit: " << cityPair.second.second << endl;
         }
     } else {
-        cout << "When station " << reservoirCode << " is removed, no cities are affected." << endl;
+        cout << "When reservoir " << reservoirCode << " is removed, no cities are affected." << endl;
     }
 }
 
@@ -66,17 +85,27 @@ void removeStation(Data& data) {
         cout << "Invalid station code. Please try again." << endl;
         return;
     }
-    map<string, double> affectedCities = data.removeStationAndCheckSupply(stationCode);
+    map<string, pair<double, double>> affectedCitiesMap = data.removeStationAndCheckSupply(stationCode);
+
+
+    vector<pair<string, pair<double, double>>> affectedCities(affectedCitiesMap.begin(), affectedCitiesMap.end());
+
+
+    sort(affectedCities.begin(), affectedCities.end(), [](const pair<string, pair<double, double>>& a, const pair<string, pair<double, double>>& b) {
+        int numA = stoi(a.first.substr(2));
+        int numB = stoi(b.first.substr(2));
+        return numA < numB;
+    });
+
     if (!affectedCities.empty()) {
         cout << "When station " << stationCode << " is removed, the following cities are affected:" << endl;
         for (const auto& cityPair : affectedCities) {
-            cout << "City: " << cityPair.first << ", Deficit: " << cityPair.second << endl;
+            cout << "City: " << cityPair.first << ", Deficit caused by the station: " << cityPair.second.first << ", Total Deficit: " << cityPair.second.second << endl;
         }
     } else {
         cout << "When station " << stationCode << " is removed, no cities are affected." << endl;
     }
 }
-
 void rupturePipeline(Data& data) {
     int numPipes;
     cout << "Enter the number of pipelines to rupture: ";
@@ -92,11 +121,22 @@ void rupturePipeline(Data& data) {
         pipesToRupture.push_back({servicePointA, servicePointB});
     }
 
-    map<string, double> affectedCities = data.rupturePipelineAndCheckSupply(pipesToRupture);
+    map<string, pair<double,double>> affectedCitiesMap = data.rupturePipelineAndCheckSupply(pipesToRupture);
+
+
+    vector<pair<string, pair<double, double>>> affectedCities(affectedCitiesMap.begin(), affectedCitiesMap.end());
+
+
+    sort(affectedCities.begin(), affectedCities.end(), [](const pair<string, pair<double, double>>& a, const pair<string, pair<double, double>>& b) {
+        int numA = std::stoi(a.first.substr(2));
+        int numB = std::stoi(b.first.substr(2));
+        return numA < numB;
+    });
+
     if (!affectedCities.empty()) {
         cout << "When the specified pipelines are ruptured, the following cities are affected:" << endl;
         for (const auto& cityPair : affectedCities) {
-            cout << "City: " << cityPair.first << ", Deficit: " << cityPair.second << endl;
+            cout << "City: " << cityPair.first << ", Deficit caused by the pipes: " << cityPair.second.first << ", Total Deficit: " << cityPair.second.second << endl;
         }
     } else {
         cout << "When the specified pipelines are ruptured, no cities are affected." << endl;
@@ -143,7 +183,11 @@ void Menu::run() const {
     do {
         this->display();
         cout << "Enter your choice (0 to exit): ";
-        cin >> choice;
+        while(!(cin >> choice) || cin.peek() != '\n') {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid input. Please enter an integer: ";
+        }
         this->executeChoice(choice);
     } while (choice != 0);
 }
