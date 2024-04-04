@@ -29,7 +29,6 @@ using namespace std;
 class Data {
 private:
     Graph<string>* pipes_G;
-    static bool string_to_bool(const string& str);
     unordered_map<string, City*> cities_;
     unordered_map<string, Reservoir*> reservoirs_;
     unordered_map<string, Stations*> stations_;
@@ -56,9 +55,13 @@ public:
     void createSuperSourceandSink(Graph<string> *g);
     void destroySuperSourceandSink(Graph<string> *g);
     std::map<string, double> getMaxFlowForEachCity();
+    map<string, double> checkWaterSupply();
     void printMaxFlowForEachCity();
-    void printReservoirEdgesAndFlows();
-    void printSuperSourceEdgesAndFlows();
+    void balanceLoad();
+    map<string, double> removeReservoirAndCheckSupply(string reservoirCode);
+    map<string, double> removeStationAndCheckSupply(string stationCode);
+    map<string, double> rupturePipelineAndCheckSupply(vector<pair<string, string>> pipesToRupture);
+    void reset();
 
     void run();
 };

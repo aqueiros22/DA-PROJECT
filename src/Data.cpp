@@ -302,22 +302,17 @@ void Data::printMaxFlowForEachCity() {
 
     std::cout << "Total Max Flow: " << totalMaxFlow << std::endl;
 }
-
 map<string, double> Data::checkWaterSupply() {
     map<string, double> deficitCities;
+    map<string, double> cityMaxFlows = getMaxFlowForEachCity();
 
     for (const auto& cityPair : cities_) {
         string cityCode = cityPair.first;
         double cityDemand = cityPair.second->getDemand();
 
-
-        double maxFlow = 0;
-        for (const auto& reservoirPair : reservoirs_) {
-            string reservoirCode = reservoirPair.first;
-            maxFlow = edmondsKarpMaxFlow(pipes_G, cityCode);
-            if (maxFlow < cityDemand) {
-                deficitCities[cityCode] = cityDemand - maxFlow;
-            }
+        double maxFlow = cityMaxFlows[cityCode];
+        if (maxFlow < cityDemand) {
+            deficitCities[cityCode] = cityDemand - maxFlow;
         }
     }
 
