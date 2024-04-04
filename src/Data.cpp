@@ -63,9 +63,6 @@ void Data::read_cities() {
         cout << "Could not open the file\n";
     }
 }
-bool Data::string_to_bool(const std::string& str) {
-    return str == "true" || str == "1";
-}
 
 void Data::read_pipes() {
     double capacity;
@@ -262,7 +259,6 @@ void Data::createSuperSourceandSink(Graph<string> *g) {
         g->addEdge(city.first, "superSink" , city.second->getDemand());
     }
     for(const auto& reservoir : reservoirs_){
-        cout << "Reservoir: " << reservoir.first << " Max Delivery: " << reservoir.second->getMaxDelivery() << endl;
         g->addEdge("superSource", reservoir.first, reservoir.second->getMaxDelivery());
     }
 }
@@ -273,8 +269,7 @@ void Data::destroySuperSourceandSink(Graph<string> *g) {
 void Data::run(){
     createSuperSourceandSink(pipes_G);
     edmondsKarpMaxFlow(pipes_G, "superSource", "superSink");
-    printReservoirEdgesAndFlows();
-    printSuperSourceEdgesAndFlows();
+    destroySuperSourceandSink(pipes_G);
 
 }
 map<string, double> Data::getMaxFlowForEachCity() {
@@ -307,28 +302,211 @@ void Data::printMaxFlowForEachCity() {
 
     std::cout << "Total Max Flow: " << totalMaxFlow << std::endl;
 }
-void Data::printReservoirEdgesAndFlows() {
-    for (const auto& reservoirPair : reservoirs_) {
-        string reservoirCode = reservoirPair.first;
-        Vertex<string>* reservoirVertex = pipes_G->findVertex(reservoirCode);
-        double maxFlow = reservoirPair.second->getMaxDelivery();
 
-        std::cout << "Reservoir: " << reservoirCode << ", Max Delivery: " << maxFlow << std::endl;
+map<string, double> Data::checkWaterSupply() {
+    map<string, double> deficitCities;
 
-        for (auto edge : reservoirVertex->getAdj()) {
-            std::cout << "Edge to: " << edge->getDest()->getInfo() << ", Flow: " << edge->getFlow() << std::endl;
+    for (const auto& cityPair : cities_) {
+        string cityCode = cityPair.first;
+        double cityDemand = cityPair.second->getDemand();
+
+
+        double maxFlow = 0;
+        for (const auto& reservoirPair : reservoirs_) {
+            string reservoirCode = reservoirPair.first;
+            maxFlow = edmondsKarpMaxFlow(pipes_G, cityCode);
+            if (maxFlow < cityDemand) {
+                deficitCities[cityCode] = cityDemand - maxFlow;
+            }
         }
     }
+
+    return deficitCities;
 }
-void Data::printSuperSourceEdgesAndFlows() {
-    Vertex<string>* superSourceVertex = pipes_G->findVertex("superSource");
-    if (superSourceVertex == nullptr) {
-        throw std::logic_error("Super source vertex not found");
+
+void Data::balanceLoad() {
+
+    double totalDifference = 0;
+    double maxDifference = 0;
+    int count = 0;
+
+    for (auto v : pipes_G->getVertexSet()) {
+        for (auto e : v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+            totalDifference += difference;
+            maxDifference = max(maxDifference, difference);
+            count++;
+        }
     }
 
-    std::cout << "Super Source Edges and Flows:\n";
-    for (auto edge : superSourceVertex->getAdj()) {
-        std::cout << "Edge to: " << edge->getDest()->getInfo()
-                  << ", Flow: " << edge->getFlow() << std::endl;
+    double averageDifference = totalDifference / count;
+    double variance = 0;
+
+    for (auto v : pipes_G->getVertexSet()) {
+        for (auto e : v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+            variance += pow(difference - averageDifference, 2);
+        }
     }
+
+    variance = variance / count;
+    variance = sqrt(variance);
+
+    cout << "Initial metrics:" << endl;
+    cout << "Average difference: " << averageDifference << endl;
+    cout << "Variance: " << variance << endl;
+    cout << "Max difference: " << maxDifference << endl;
+
+    // Balance the load
+    for (auto v : pipes_G->getVertexSet()) {
+        for (auto e : v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+
+            if (difference > averageDifference) {
+                // Try to redistribute the flow to other edges
+                for (auto v2 : pipes_G->getVertexSet()) {
+                    for (auto e2 : v2->getAdj()) {
+                        double otherDifference = e2->getWeight() - e2->getFlow();
+
+                        if (otherDifference < averageDifference) {
+                            double transfer = min(difference - averageDifference, averageDifference - otherDifference);
+                            e->setFlow(e->getFlow() + transfer);
+                            e2->setFlow(e2->getFlow() - transfer);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    totalDifference = 0;
+    maxDifference = 0;
+    count = 0;
+
+    for (auto v : pipes_G->getVertexSet()) {
+        for (auto e : v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+            totalDifference += difference;
+            maxDifference = max(maxDifference, difference);
+            count++;
+        }
+    }
+
+    averageDifference = totalDifference / count;
+    variance = 0;
+
+    for (auto v : pipes_G->getVertexSet()) {
+        for (auto e : v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+            variance += pow(difference - averageDifference, 2);
+        }
+    }
+
+    variance = variance / count;
+    variance = sqrt(variance);
+
+    cout << "Final metrics:" << endl;
+    cout << "Average difference: " << averageDifference << endl;
+    cout << "Variance: " << variance << endl;
+    cout << "Max difference: " << maxDifference << endl;
+}
+map<string, double> Data::removeReservoirAndCheckSupply(string reservoirCode) {
+    map<string, double> initialDeficitCities = checkWaterSupply();
+
+    pipes_G->removeVertex(reservoirCode);
+    reservoirs_.erase(reservoirCode);
+
+    map<string, double> deficitCities = checkWaterSupply();
+
+    map<string, double> affectedCities;
+
+    for (const auto& cityPair : deficitCities) {
+        if (initialDeficitCities.find(cityPair.first) == initialDeficitCities.end() || cityPair.second > initialDeficitCities[cityPair.first]) {
+            affectedCities[cityPair.first] = cityPair.second;
+        }
+    }
+
+    reset();
+    return affectedCities;
+}
+
+map<string, double> Data::removeStationAndCheckSupply(string stationCode) {
+
+    map<string, double> initialDeficitCities = checkWaterSupply();
+
+    pipes_G->removeVertex(stationCode);
+    stations_.erase(stationCode);
+
+    map<string, double> deficitCities = checkWaterSupply();
+
+    map<string, double> affectedCities;
+
+    for (const auto& cityPair : deficitCities) {
+
+        if (initialDeficitCities.find(cityPair.first) == initialDeficitCities.end() || cityPair.second > initialDeficitCities[cityPair.first]) {
+            affectedCities[cityPair.first] = cityPair.second;
+        }
+    }
+    reset();
+    return affectedCities;
+}
+
+
+map<string, double> Data::rupturePipelineAndCheckSupply(vector<pair<string, string>> pipesToRupture) {
+    map<string, double> initialdeficitCities = checkWaterSupply();
+    Graph<string>* originalGraph = pipes_G;
+    unordered_multimap<string, Pipe*> originalPipes = pipes_;
+
+    for (const auto& pipe : pipesToRupture) {
+        string servicePointA = pipe.first;
+        string servicePointB = pipe.second;
+
+        for(auto e: pipes_G->getVertexSet()){
+            for(auto edge: e->getAdj()){
+                if(edge->getDest()->getInfo() == servicePointB && edge->getOrig()->getInfo() == servicePointA){
+                    edge->setFlow(0);
+                    edge->setWeight(0);
+                }
+
+            }
+        }
+        for (auto& pipePair : pipes_) {
+            if (pipePair.first == servicePointA && pipePair.second->getServicePointB() == servicePointB) {
+                pipePair.second->setCapacity(0);
+                break;
+            }
+        }
+    }
+
+
+    map<string, double> deficitCities = checkWaterSupply();
+
+    pipes_G = originalGraph;
+    pipes_ = originalPipes;
+    map<string, double> affectedCities;
+
+    for (const auto& cityPair : deficitCities) {
+        if (initialdeficitCities.find(cityPair.first) == initialdeficitCities.end() || cityPair.second > initialdeficitCities[cityPair.first]) {
+            affectedCities[cityPair.first] = cityPair.second;
+        }
+    }
+    reset();
+    return affectedCities;
+}
+void Data::reset() {
+
+    delete pipes_G;
+    for (auto& pipePair : pipes_) {
+        delete pipePair.second;
+    }
+    pipes_.clear();
+    cities_.clear();
+    reservoirs_.clear();
+    stations_.clear();
+
+    pipes_G = new Graph<string>();
+    read_stations();
+    read_reservoirs();
+    read_cities();
+    read_pipes();
 }
