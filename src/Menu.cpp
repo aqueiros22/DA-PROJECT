@@ -6,11 +6,110 @@
 
 
 void maxflow(Data& data) {
- data.printMaxFlowForEachCity();
+    string target;
+    char choice;
+
+    cout << "Do you want to calculate the maximum flow for a single city or for all cities? (s/a): ";
+    cin >> choice;
+
+    if (choice == 's' || choice == 'S') {
+        cout << "Enter the target city code: ";
+        cin >> target;
+        if (data.getGraph()->findVertex(target) == nullptr) {
+            cout << "Invalid city code. Please try again." << endl;
+            return;
+        }
+        map<string, double> cityMaxFlows = data.getMaxFlowForEachCity();
+        cout << "Maximum flow to " << target  << ": " << cityMaxFlows[target] << endl;
+    } else if (choice == 'a' || choice == 'A') {
+        data.printMaxFlowForEachCity();
+    } else {
+        cout << "Invalid choice. Please try again." << endl;
+    }
+}
+void watersuply(Data& data) {
+    map<string, double> deficitCities = data.checkWaterSupply();
+
+    if (deficitCities.empty()) {
+        cout << "All cities can be supplied with the desired water rate level." << endl;
+    } else {
+        cout << "The following cities cannot be supplied with the desired water rate level:" << endl;
+        for (const auto& pair : deficitCities) {
+            cout << "City: " << pair.first << ", Deficit: " << pair.second << endl;
+        }
+    }
+}
+void removeReservoir(Data& data) {
+    string reservoirCode;
+    cout << "Enter the code of the reservoir to remove: ";
+    cin >> reservoirCode;
+    if (data.getReservoirs().find(reservoirCode) == data.getReservoirs().end()) {
+        cout << "Invalid station code. Please try again." << endl;
+        return;
+    }
+    map<string, double> affectedCities = data.removeReservoirAndCheckSupply(reservoirCode);
+    if (!affectedCities.empty()) {
+        cout << "When station " << reservoirCode << " is removed, the following cities are affected:" << endl;
+        for (const auto& cityPair : affectedCities) {
+            cout << "City: " << cityPair.first << ", Deficit: " << cityPair.second << endl;
+        }
+    } else {
+        cout << "When station " << reservoirCode << " is removed, no cities are affected." << endl;
+    }
+}
+
+void removeStation(Data& data) {
+    string stationCode;
+    cout << "Enter the code of the station to remove: ";
+    cin >> stationCode;
+    if (data.getStations().find(stationCode) == data.getStations().end()) {
+        cout << "Invalid station code. Please try again." << endl;
+        return;
+    }
+    map<string, double> affectedCities = data.removeStationAndCheckSupply(stationCode);
+    if (!affectedCities.empty()) {
+        cout << "When station " << stationCode << " is removed, the following cities are affected:" << endl;
+        for (const auto& cityPair : affectedCities) {
+            cout << "City: " << cityPair.first << ", Deficit: " << cityPair.second << endl;
+        }
+    } else {
+        cout << "When station " << stationCode << " is removed, no cities are affected." << endl;
+    }
+}
+
+void rupturePipeline(Data& data) {
+    int numPipes;
+    cout << "Enter the number of pipelines to rupture: ";
+    cin >> numPipes;
+
+    vector<pair<string, string>> pipesToRupture;
+    for (int i = 0; i < numPipes; i++) {
+        string servicePointA, servicePointB;
+        cout << "Enter the code of the source service point for pipe " << i+1 << ": ";
+        cin >> servicePointA;
+        cout << "Enter the code of the sink service point for pipe " << i+1 << ": ";
+        cin >> servicePointB;
+        pipesToRupture.push_back({servicePointA, servicePointB});
+    }
+
+    map<string, double> affectedCities = data.rupturePipelineAndCheckSupply(pipesToRupture);
+    if (!affectedCities.empty()) {
+        cout << "When the specified pipelines are ruptured, the following cities are affected:" << endl;
+        for (const auto& cityPair : affectedCities) {
+            cout << "City: " << cityPair.first << ", Deficit: " << cityPair.second << endl;
+        }
+    } else {
+        cout << "When the specified pipelines are ruptured, no cities are affected." << endl;
+    }
 }
 
 Menu::Menu() {
     this->addItem("Maxflow", [this]() { maxflow(this->data); });
+    this->addItem("Check water supply", [this]() { watersuply(this->data); });
+    this->addItem("Balance load", [this]() { this->data.balanceLoad(); });
+    this->addItem("Remove reservoir and check supply", [this]() { removeReservoir(this->data); });
+    this->addItem("Remove station and check supply", [this]() { removeStation(this->data); });
+    this->addItem("Rupture pipeline and check supply", [this]() { rupturePipeline(this->data); });
 }
 
 void Menu::addItem(const string& label, const function<void()>& action) {
@@ -32,7 +131,7 @@ void Menu::executeChoice(int choice) const {
             cout << "Exiting...\n";
         } else {
             cout << "Executing: " << this->menuItems[choice - 1].first << '\n';
-            this->menuItems[choice - 1].second(); // Call the corresponding action
+            this->menuItems[choice - 1].second();
         }
     } else {
         cout << "Invalid choice. Please try again.\n";

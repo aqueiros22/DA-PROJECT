@@ -456,15 +456,28 @@ map<string, double> Data::rupturePipelineAndCheckSupply(vector<pair<string, stri
         string servicePointA = pipe.first;
         string servicePointB = pipe.second;
 
+        bool pipeExists = false;
+        for (auto& pipePair : pipes_) {
+            if (pipePair.first == servicePointA && pipePair.second->getServicePointB() == servicePointB) {
+                pipeExists = true;
+                break;
+            }
+        }
+
+        if (!pipeExists) {
+            cout << "Pipe from " << servicePointA << " to " << servicePointB << " does not exist. Skipping..." << endl;
+            continue;
+        }
+
         for(auto e: pipes_G->getVertexSet()){
             for(auto edge: e->getAdj()){
                 if(edge->getDest()->getInfo() == servicePointB && edge->getOrig()->getInfo() == servicePointA){
                     edge->setFlow(0);
                     edge->setWeight(0);
                 }
-
             }
         }
+
         for (auto& pipePair : pipes_) {
             if (pipePair.first == servicePointA && pipePair.second->getServicePointB() == servicePointB) {
                 pipePair.second->setCapacity(0);
