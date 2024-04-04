@@ -15,19 +15,19 @@ private:
     string code_;
     int maxdelivery_;
 public:
-    Reservoir(int id, const string& reservoir, const string& municipality, const string& code, const int& maxdelivery);
+    Reservoir(int id, const string& reservoir, const string& municipality, const string& code, double maxdelivery);
 
     int getId() const;
     const string& getReservoir() const;
     const string& getMunicipality() const;
     const string& getCode() const;
-    const int& getMaxDelivery() const;
+    double getMaxDelivery() const;
 
     void setId(int id);
     void setReservoir(const string& reservoir);
     void setMunicipality(const string& municipality);
     void setCode(const string& code);
-    void setMaxDelivery(const int& maxdelivery);
+    void setMaxDelivery(double maxdelivery);
 
 };
 

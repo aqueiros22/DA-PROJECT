@@ -58,8 +58,6 @@ void Data::read_cities() {
             population = stoi(populationstr);
             City *city = new City(id, cidade, code, demand, population);
             cities_[code] = city;
-            pipes_G->addVertex(code);
-
         }
     } else {
         cout << "Could not open the file\n";
@@ -70,8 +68,8 @@ bool Data::string_to_bool(const std::string& str) {
 }
 
 void Data::read_pipes() {
-    int capacity;
-    bool direction;
+    double capacity;
+    int direction;
     string servicep_a, servicep_b;
     ifstream input(PIPES);
     if (input.is_open()) {
@@ -84,16 +82,19 @@ void Data::read_pipes() {
             getline(iss, servicep_b, ',');
             string capacitystr;
             getline(iss, capacitystr, ',');
-            capacity = stoi(capacitystr);
+            capacity = stod(capacitystr);
             string directionstr;
             getline(iss, directionstr, ',');
-            direction = string_to_bool(directionstr);
+            direction = stoi(directionstr);
             Pipe *pipe = new Pipe(servicep_a, servicep_b, capacity, direction);
             pipes_.insert({servicep_a, pipe});
-            if(pipe->getDirection()==1){
-                pipes_G->addEdge(servicep_a, servicep_b, capacity);
-            } else {
+            pipes_G->addVertex(servicep_a);
+            pipes_G->addVertex(servicep_b);
+            if(pipe->getDirection()==0){
                 pipes_G->addBidirectionalEdge(servicep_a, servicep_b, capacity);
+
+            } else {
+                pipes_G->addEdge(servicep_a, servicep_b, capacity);
             }
 
         }
@@ -104,7 +105,8 @@ void Data::read_pipes() {
 }
 
 void Data::read_reservoirs() {
-    int id, maxDelivery;
+    int id;
+    double maxDelivery;
     string reservoirs, municipality, code;
     ifstream input(RESERVOIRS);
     if (input.is_open()) {
@@ -121,11 +123,9 @@ void Data::read_reservoirs() {
             getline(iss, code, ',');
             string maxDeliverystr;
             getline(iss, maxDeliverystr, ',');
-            maxDelivery = stoi(maxDeliverystr);
+            maxDelivery = stod(maxDeliverystr);
             Reservoir *reservoir = new Reservoir(id, reservoirs, municipality, code, maxDelivery);
             reservoirs_[code] = reservoir;
-
-            pipes_G->addVertex(code);
         }
     } else {
         cout << "Could not open the file\n";
@@ -149,7 +149,6 @@ void Data::read_stations() {
             code = trim(code);
             Stations *station = new Stations(id, code);
             stations_[code] = station;
-            pipes_G->addVertex(code);
         }
     } else {
         cout << "Could not open the file\n";

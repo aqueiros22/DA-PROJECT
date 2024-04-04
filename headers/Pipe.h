@@ -11,20 +11,20 @@ class Pipe {
 private:
     string servicep_a_;
     string servicep_b_;
-    int capacity_;
-    bool direction_;
+    double capacity_;
+    int direction_;
 public:
-    Pipe(const string& servicepA, const string& servicepB, int capacity, bool direction);
+    Pipe(const string& servicepA, const string& servicepB, double capacity, int direction);
 
     const string& getServicePointA() const;
     const string& getServicePointB() const;
-    int getCapacity() const;
-    bool getDirection() const;
+    double getCapacity() const;
+    int getDirection() const;
 
     void setServicePointA(const string& servicepA);
     void setServicePointB(const string& servicepB);
-    void setCapacity(int capacity);
-    void setDirection(bool direction);
+    void setCapacity(double capacity);
+    void setDirection(int direction);
 };
 
 

@@ -4,7 +4,7 @@
 
 #include "../headers/Pipe.h"
 
-Pipe::Pipe(const string& servicepA, const string& servicepB, int capacity, bool direction)
+Pipe::Pipe(const string& servicepA, const string& servicepB, double capacity, int direction)
         : servicep_a_(servicepA), servicep_b_(servicepB), capacity_(capacity), direction_(direction) {}
 
 const string& Pipe::getServicePointA() const {
@@ -15,11 +15,11 @@ const string& Pipe::getServicePointB() const {
     return servicep_b_;
 }
 
-int Pipe::getCapacity() const {
+double Pipe::getCapacity() const {
     return capacity_;
 }
 
-bool Pipe::getDirection() const {
+int Pipe::getDirection() const {
     return direction_;
 }
 
@@ -31,10 +31,10 @@ void Pipe::setServicePointB(const string& servicepB) {
     servicep_b_ = servicepB;
 }
 
-void Pipe::setCapacity(int capacity) {
+void Pipe::setCapacity(double capacity) {
     this->capacity_ = capacity;
 }
 
-void Pipe::setDirection(bool direction) {
+void Pipe::setDirection(int direction) {
     this->direction_ = direction;
 }
