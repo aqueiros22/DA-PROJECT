@@ -7,7 +7,9 @@
 
 #include <string>
 using namespace std;
-
+/**
+ * @brief Class that represents a Station, its id and code
+ */
 class Stations {
 private:
     int id_;

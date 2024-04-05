@@ -25,13 +25,28 @@
 #define CITIES "../../csv/Cities.csv"
 #define RESERVOIRS "../../csv/Reservoir.csv"
 using namespace std;
-
+/**
+ * @brief Class that represents the data of the program, stores and processes all the data from the csv files
+ */
 class Data {
 private:
+    /*+ @brief A pointer to a graph data structure that represents the network of pipes. The graph contains vertices representing reservoirs, pumping stations and cities, and edges that represents the pipes */
     Graph<string>* pipes_G;
+    /** @brief A hash map that stores city objects using their names as keys.
+   * @details Time complexity - O(1) for access
+   * */
     unordered_map<string, City*> cities_;
+    /** @brief A hash map that stores reservoirs objects using their names as keys.
+   * @details Time complexity - O(1) for access
+   * */
     unordered_map<string, Reservoir*> reservoirs_;
+    /** @brief A hash map that stores stations objects using their names as keys.
+   * @details Time complexity - O(1) for access
+   * */
     unordered_map<string, Stations*> stations_;
+    /** @brief A hash map that stores pipes objects using their names as keys.
+   * @details Time complexity - O(1) for access
+   * */
     unordered_multimap<string, Pipe*> pipes_;
 public:
     Data();

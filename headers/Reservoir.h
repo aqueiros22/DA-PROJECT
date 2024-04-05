@@ -6,7 +6,9 @@
 #define PROJETO_RESERVOIR_H
 #include <string>
 using namespace std;
-
+/**
+ * @brief Class that represents a Reservoir, its municipality, id, code and max delivery
+ */
 class Reservoir {
 private:
     string reservoir_;

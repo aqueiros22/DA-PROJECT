@@ -482,16 +482,18 @@ map<string, pair<double, double>> Data::rupturePipelineAndCheckSupply(vector<pai
         for(auto e: pipes_G->getVertexSet()){
             for(auto edge: e->getAdj()){
                 if(edge->getDest()->getInfo() == servicePointB && edge->getOrig()->getInfo() == servicePointA){
-                    edge->setFlow(0);
-                    edge->setWeight(0);
+                    pipes_G->removeEdge(servicePointA, servicePointB);
+                    pipes_G->removeEdge(servicePointB, servicePointA);
+                    break;
                 }
             }
         }
 
-        for (auto& pipePair : pipes_) {
-            if (pipePair.first == servicePointA && pipePair.second->getServicePointB() == servicePointB) {
-                pipePair.second->setCapacity(0);
-                break;
+        for (auto it = pipes_.begin(); it != pipes_.end(); ) {
+            if (it->first == servicePointA && it->second->getServicePointB() == servicePointB) {
+                it = pipes_.erase(it);
+            } else {
+                ++it;
             }
         }
     }

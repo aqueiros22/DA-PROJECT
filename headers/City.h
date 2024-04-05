@@ -6,6 +6,9 @@
 #define PROJETO_CITY_H
 #include <string>
 using namespace std;
+/**
+ * @brief Class that represents a City, name, id, code, demand and population
+ */
 class City {
 private:
     string city_;

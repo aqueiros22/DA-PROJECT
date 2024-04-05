@@ -6,7 +6,9 @@
 #define PROJETO_PIPE_H
 #include <string>
 using namespace std;
-
+/**
+ * @brief Class that represents a Pipe, service point A and B, capacity and direction
+ */
 class Pipe {
 private:
     string servicep_a_;
