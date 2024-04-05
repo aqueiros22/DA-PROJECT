@@ -168,10 +168,15 @@ void Data::read_stations() {
             string token;
             string idstr;
             getline(iss, idstr, ',');
-            id = stoi(idstr);
+            if (!idstr.empty() && all_of(idstr.begin(), idstr.end(), ::isdigit)) {
+                id = stoi(idstr);
+            } else {
+                continue;
+            }
             getline(iss, code, ',');
             code = trim(code);
             Stations *station = new Stations(id, code);
+            getline(iss, token, ',');
             stations_[code] = station;
             pipes_G->addVertex(code);
         }
