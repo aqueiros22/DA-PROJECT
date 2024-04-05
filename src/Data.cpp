@@ -430,6 +430,42 @@ map<string, double> Data::checkWaterSupply() {
 
     return deficitCities;
 }
+/**
+ * @brief Function to get the statistics of the graph
+ * @details Time complexity - O(V * E^2), where V is the number of vertices and E is the number of edges
+ */
+void Data::getStats() {
+    run();
+    double totalDifference = 0;
+    double maxDifference = 0;
+    int count = 0;
+
+    for (auto v: pipes_G->getVertexSet()) {
+        for (auto e: v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+            totalDifference += difference;
+            maxDifference = max(maxDifference, difference);
+            count++;
+        }
+    }
+
+    double averageDifference = totalDifference / count;
+    double variance = 0;
+
+    for (auto v: pipes_G->getVertexSet()) {
+        for (auto e: v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+            variance += pow(difference - averageDifference, 2);
+        }
+    }
+
+    variance = variance / count;
+    variance = sqrt(variance);
+
+    cout << "Average difference: " << averageDifference << endl;
+    cout << "Variance: " << variance << endl;
+    cout << "Max difference: " << maxDifference << endl;
+}
 
 void Data::balanceLoad() {
     run();
@@ -601,22 +637,22 @@ map<string, pair<double, double>> Data::rupturePipelineAndCheckSupply(vector<pai
             cout << "Pipe from " << servicePointA << " to " << servicePointB << " does not exist. Skipping..." << endl;
             continue;
         }
-
         for(auto e: pipes_G->getVertexSet()){
             for(auto edge: e->getAdj()){
                 if(edge->getDest()->getInfo() == servicePointB && edge->getOrig()->getInfo() == servicePointA){
-                    pipes_G->removeEdge(servicePointA, servicePointB);
-                    pipes_G->removeEdge(servicePointB, servicePointA);
-                    break;
+                    edge->setFlow(0);
+                    edge->setWeight(0);
+                }
+                if(edge->getDest()->getInfo() == servicePointA && edge->getOrig()->getInfo() == servicePointB){
+                    edge->setFlow(0);
+                    edge->setWeight(0);
                 }
             }
         }
-
-        for (auto it = pipes_.begin(); it != pipes_.end(); ) {
-            if (it->first == servicePointA && it->second->getServicePointB() == servicePointB) {
-                it = pipes_.erase(it);
-            } else {
-                ++it;
+        for (auto& pipePair : pipes_) {
+            if (pipePair.first == servicePointA && pipePair.second->getServicePointB() == servicePointB) {
+                pipePair.second->setCapacity(0);
+                break;
             }
         }
     }

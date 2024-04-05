@@ -3,79 +3,6 @@
 //
 
 #include "../headers/Menu.h"
-/**
- * @brief Constructor for the Menu class that initializes an object with data.
- * @details Time complexity - O(1)
- * @param data The data of the menu.
- */
-Menu::Menu() {
-    this->addItem("Maxflow", [this]() { maxflow(this->data); });
-    this->addItem("Check water supply", [this]() { watersuply(this->data); });
-    this->addItem("Balance load", [this]() { this->data.balanceLoad(); });
-    this->addItem("Remove reservoir and check supply", [this]() { removeReservoir(this->data); });
-    this->addItem("Remove station and check supply", [this]() { removeStation(this->data); });
-    this->addItem("Rupture pipeline and check supply", [this]() { rupturePipeline(this->data); });
-}
-/**
- * @brief Adds an item to the menu.
- * @details Time complexity - O(1)
- * @param label The name of the item.
- * @param action The action of the item.
- */
-void Menu::addItem(const string& label, const function<void()>& action) {
-    this->menuItems.push_back(std::make_pair(label, action));
-
-}
-/**
- * @brief Displays the menu.
- * @details Time complexity - O(n), where n is the number of items in the menu.
- */
-void Menu::display() const {
-    cout << "Menu:\n";
-    for (size_t i = 0; i < this->menuItems.size(); ++i) {
-        cout << i + 1 << ". " << this->menuItems[i].first << '\n';
-    }
-    cout << "0. Exit\n";
-}
-/**
- * @brief Executes the choice of the menu.
- * @details Time complexity - O(1)
- * @param choice The choice of the menu.
- */
-void Menu::executeChoice(int choice) const {
-    if (choice >= 0 && static_cast<size_t>(choice) <= this->menuItems.size()) {
-        if (choice == 0) {
-            cout << "Exiting...\n";
-        } else {
-            cout << "Executing: " << this->menuItems[choice - 1].first << '\n';
-            this->menuItems[choice - 1].second();
-        }
-    } else {
-        cout << "Invalid choice. Please try again.\n";
-    }
-}
-/**
- * @brief Runs the menu.
- * @details Time complexity - O(n), where n is the number of items in the menu.
- */
-void Menu::run() const {
-    int choice;
-    do {
-        this->display();
-        cout << "Enter your choice (0 to exit): ";
-        while(!(cin >> choice) || cin.peek() != '\n') {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Invalid input. Please enter an integer: ";
-        }
-        this->executeChoice(choice);
-    } while (choice != 0);
-}
-/**
- * @brief Prints the maximum flow for a single city or for all cities.
- * @details Time complexity - O(1)
- * @param data The data of the menu.
- */
 void maxflow(Data& data) {
     string target;
     char choice;
@@ -232,3 +159,77 @@ void rupturePipeline(Data& data) {
         cout << "When the specified pipelines are ruptured, no cities are affected." << endl;
     }
 }
+/**
+ * @brief Constructor for the Menu class that initializes an object with data.
+ * @details Time complexity - O(1)
+ * @param data The data of the menu.
+ */
+Menu::Menu() {
+    this->addItem("Maxflow", [this]() { maxflow(this->data); });
+    this->addItem("Check water supply", [this]() { watersuply(this->data); });
+    this->addItem("Statistics", [this]() { data.getStats(); });
+    this->addItem("Balance load", [this]() { this->data.balanceLoad(); });
+    this->addItem("Remove reservoir and check supply", [this]() { removeReservoir(this->data); });
+    this->addItem("Remove station and check supply", [this]() { removeStation(this->data); });
+    this->addItem("Rupture pipeline and check supply", [this]() { rupturePipeline(this->data); });
+}
+/**
+ * @brief Adds an item to the menu.
+ * @details Time complexity - O(1)
+ * @param label The name of the item.
+ * @param action The action of the item.
+ */
+void Menu::addItem(const string& label, const function<void()>& action) {
+    this->menuItems.push_back(std::make_pair(label, action));
+
+}
+/**
+ * @brief Displays the menu.
+ * @details Time complexity - O(n), where n is the number of items in the menu.
+ */
+void Menu::display() const {
+    cout << "Menu:\n";
+    for (size_t i = 0; i < this->menuItems.size(); ++i) {
+        cout << i + 1 << ". " << this->menuItems[i].first << '\n';
+    }
+    cout << "0. Exit\n";
+}
+/**
+ * @brief Executes the choice of the menu.
+ * @details Time complexity - O(1)
+ * @param choice The choice of the menu.
+ */
+void Menu::executeChoice(int choice) const {
+    if (choice >= 0 && static_cast<size_t>(choice) <= this->menuItems.size()) {
+        if (choice == 0) {
+            cout << "Exiting...\n";
+        } else {
+            cout << "Executing: " << this->menuItems[choice - 1].first << '\n';
+            this->menuItems[choice - 1].second();
+        }
+    } else {
+        cout << "Invalid choice. Please try again.\n";
+    }
+}
+/**
+ * @brief Runs the menu.
+ * @details Time complexity - O(n), where n is the number of items in the menu.
+ */
+void Menu::run() const {
+    int choice;
+    do {
+        this->display();
+        cout << "Enter your choice (0 to exit): ";
+        while(!(cin >> choice) || cin.peek() != '\n') {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid input. Please enter an integer: ";
+        }
+        this->executeChoice(choice);
+    } while (choice != 0);
+}
+/**
+ * @brief Prints the maximum flow for a single city or for all cities.
+ * @details Time complexity - O(1)
+ * @param data The data of the menu.
+ */
