@@ -72,7 +72,6 @@ public:
     std::map<string, double> getMaxFlowForEachCity();
     map<string, double> checkWaterSupply();
     void printMaxFlowForEachCity();
-    void balanceLoad();
     void getStats();
     pair<double, pair<double, double>> calculateMetrics();
     map<string, pair<double, double>> removeReservoirAndCheckSupply(string reservoirCode);
