@@ -3,7 +3,6 @@
 //
 
 #include "../headers/Data.h"
-#include <cctype>
 #include <locale>
 #include <map>
 #include <valarray>
@@ -14,38 +13,10 @@
  */
 Data::Data(){
     pipes_G = new Graph<string>();
-    read_stations();
-    read_reservoirs();
-    read_cities();
-    read_pipes();
-}
-
-/**
- * @brief Function used for remove some blank spaces in the data.
- * @details Time complexity - O(1)
- */
-inline std::string ltrim(std::string s) {
-    s.erase(s.begin(), std::find_if(s.begin(), s.end(), [](unsigned char ch) {
-        return !std::isspace(ch);
-    }));
-    return s;
-}
-/**
- * @brief Function used for remove some blank spaces in the data.
- * @details Time complexity - O(1)
- */
-inline std::string rtrim(std::string s) {
-    s.erase(std::find_if(s.rbegin(), s.rend(), [](unsigned char ch) {
-        return !std::isspace(ch);
-    }).base(), s.end());
-    return s;
-}
-/**
- * @brief Function used for remove some blank spaces in the data.
- * @details Time complexity - O(1)
- */
-inline std::string trim(std::string s) {
-    return ltrim(rtrim(s));
+   read_stations();
+   read_reservoirs();
+   read_cities();
+   read_pipes();
 }
 /**
  * @brief Function used for read the cities from the csv file and populate the relevant data structures.
@@ -72,9 +43,12 @@ void Data::read_cities() {
             demand = stod(demandstr);
             string populationstr;
             getline(iss, populationstr, ',');
+            populationstr.erase(remove(populationstr.begin(), populationstr.end(), '\"'), populationstr.end());
+            populationstr.erase(remove(populationstr.begin(), populationstr.end(), ','), populationstr.end());
             population = stoi(populationstr);
             City *city = new City(id, cidade, code, demand, population);
             cities_[code] = city;
+            cout << "ola" << endl;
         }
     } else {
         cout << "Could not open the file\n";
@@ -144,6 +118,7 @@ void Data::read_reservoirs() {
             string maxDeliverystr;
             getline(iss, maxDeliverystr, ',');
             maxDelivery = stod(maxDeliverystr);
+            getline(iss, token, ',');
             Reservoir *reservoir = new Reservoir(id, reservoirs, municipality, code, maxDelivery);
             reservoirs_[code] = reservoir;
         }
@@ -167,9 +142,12 @@ void Data::read_stations() {
             string token;
             string idstr;
             getline(iss, idstr, ',');
-            id = stoi(idstr);
-            getline(iss, code, ',');
-            code = trim(code);
+            if (!idstr.empty()) {
+                id = stoi(idstr);
+            } else {
+                continue;
+            }
+            getline(iss, token, ',');
             Stations *station = new Stations(id, code);
             stations_[code] = station;
         }
