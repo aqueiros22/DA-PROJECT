@@ -1,0 +1,674 @@
+\hypertarget{Graph_8h_source}{}\doxysection{Graph.\+h}
+\label{Graph_8h_source}\index{headers/Graph.h@{headers/Graph.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{1 \textcolor{comment}{// Original code by Gonçalo Leão}}
+\DoxyCodeLine{2 \textcolor{comment}{// Updated by DA 2023/2024 Team}}
+\DoxyCodeLine{3 }
+\DoxyCodeLine{4 \textcolor{preprocessor}{\#ifndef DA\_TP\_CLASSES\_GRAPH}}
+\DoxyCodeLine{5 \textcolor{preprocessor}{\#define DA\_TP\_CLASSES\_GRAPH}}
+\DoxyCodeLine{6 }
+\DoxyCodeLine{7 \textcolor{preprocessor}{\#include <iostream>}}
+\DoxyCodeLine{8 \textcolor{preprocessor}{\#include <vector>}}
+\DoxyCodeLine{9 \textcolor{preprocessor}{\#include <queue>}}
+\DoxyCodeLine{10 \textcolor{preprocessor}{\#include <limits>}}
+\DoxyCodeLine{11 \textcolor{preprocessor}{\#include <algorithm>}}
+\DoxyCodeLine{12 }
+\DoxyCodeLine{13 }
+\DoxyCodeLine{14 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{15 \textcolor{keyword}{class }\mbox{\hyperlink{classEdge}{Edge}};}
+\DoxyCodeLine{16 }
+\DoxyCodeLine{17 \textcolor{preprocessor}{\#define INF std::numeric\_limits<double>::max()}}
+\DoxyCodeLine{18 }
+\DoxyCodeLine{19 \textcolor{comment}{/************************* Vertex  **************************/}}
+\DoxyCodeLine{20 }
+\DoxyCodeLine{21 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{22 \textcolor{keyword}{class }\mbox{\hyperlink{classVertex}{Vertex}} \{}
+\DoxyCodeLine{23 \textcolor{keyword}{public}:}
+\DoxyCodeLine{24     \mbox{\hyperlink{classVertex}{Vertex}}(T in);}
+\DoxyCodeLine{25     \textcolor{keywordtype}{bool} operator<(\mbox{\hyperlink{classVertex}{Vertex<T>}} \& vertex) \textcolor{keyword}{const}; \textcolor{comment}{// // required by MutablePriorityQueue}}
+\DoxyCodeLine{26 }
+\DoxyCodeLine{27     T getInfo() \textcolor{keyword}{const};}
+\DoxyCodeLine{28     std::vector<Edge<T> *> getAdj() \textcolor{keyword}{const};}
+\DoxyCodeLine{29     \textcolor{keywordtype}{bool} isVisited() \textcolor{keyword}{const};}
+\DoxyCodeLine{30     \textcolor{keywordtype}{bool} isProcessing() \textcolor{keyword}{const};}
+\DoxyCodeLine{31     \textcolor{keywordtype}{unsigned} \textcolor{keywordtype}{int} getIndegree() \textcolor{keyword}{const};}
+\DoxyCodeLine{32     \textcolor{keywordtype}{double} getDist() \textcolor{keyword}{const};}
+\DoxyCodeLine{33     \mbox{\hyperlink{classEdge}{Edge<T>}} *getPath() \textcolor{keyword}{const};}
+\DoxyCodeLine{34     std::vector<Edge<T> *> getIncoming() \textcolor{keyword}{const};}
+\DoxyCodeLine{35 }
+\DoxyCodeLine{36     \textcolor{keywordtype}{void} setInfo(T info);}
+\DoxyCodeLine{37     \textcolor{keywordtype}{void} setVisited(\textcolor{keywordtype}{bool} visited);}
+\DoxyCodeLine{38     \textcolor{keywordtype}{void} setProcesssing(\textcolor{keywordtype}{bool} processing);}
+\DoxyCodeLine{39     \textcolor{keywordtype}{void} setIndegree(\textcolor{keywordtype}{unsigned} \textcolor{keywordtype}{int} indegree);}
+\DoxyCodeLine{40     \textcolor{keywordtype}{void} setDist(\textcolor{keywordtype}{double} dist);}
+\DoxyCodeLine{41     \textcolor{keywordtype}{void} setPath(\mbox{\hyperlink{classEdge}{Edge<T>}} *path);}
+\DoxyCodeLine{42     \mbox{\hyperlink{classEdge}{Edge<T>}} * addEdge(\mbox{\hyperlink{classVertex}{Vertex<T>}} *dest, \textcolor{keywordtype}{double} w);}
+\DoxyCodeLine{43     \textcolor{keywordtype}{bool} removeEdge(T in);}
+\DoxyCodeLine{44     \textcolor{keywordtype}{void} removeOutgoingEdges();}
+\DoxyCodeLine{45 }
+\DoxyCodeLine{46 }
+\DoxyCodeLine{47 \textcolor{keyword}{protected}:}
+\DoxyCodeLine{48     T info;                \textcolor{comment}{// info node}}
+\DoxyCodeLine{49     std::vector<Edge<T> *> adj;  \textcolor{comment}{// outgoing edges}}
+\DoxyCodeLine{50 }
+\DoxyCodeLine{51     \textcolor{comment}{// auxiliary fields}}
+\DoxyCodeLine{52     \textcolor{keywordtype}{bool} visited = \textcolor{keyword}{false}; \textcolor{comment}{// used by DFS, BFS, Prim ...}}
+\DoxyCodeLine{53     \textcolor{keywordtype}{bool} processing = \textcolor{keyword}{false}; \textcolor{comment}{// used by isDAG (in addition to the visited attribute)}}
+\DoxyCodeLine{54     \textcolor{keywordtype}{unsigned} \textcolor{keywordtype}{int} indegree; \textcolor{comment}{// used by topsort}}
+\DoxyCodeLine{55     \textcolor{keywordtype}{double} dist = 0;}
+\DoxyCodeLine{56     \mbox{\hyperlink{classEdge}{Edge<T>}} *path = \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{57 }
+\DoxyCodeLine{58     std::vector<Edge<T> *> incoming; \textcolor{comment}{// incoming edges}}
+\DoxyCodeLine{59 }
+\DoxyCodeLine{60     \textcolor{keywordtype}{int} queueIndex = 0;         \textcolor{comment}{// required by MutablePriorityQueue and UFDS}}
+\DoxyCodeLine{61 }
+\DoxyCodeLine{62     \textcolor{keywordtype}{void} deleteEdge(\mbox{\hyperlink{classEdge}{Edge<T>}} *edge);}
+\DoxyCodeLine{63 \};}
+\DoxyCodeLine{64 }
+\DoxyCodeLine{65 \textcolor{comment}{/********************** Edge  ****************************/}}
+\DoxyCodeLine{66 }
+\DoxyCodeLine{67 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{68 \textcolor{keyword}{class }\mbox{\hyperlink{classEdge}{Edge}} \{}
+\DoxyCodeLine{69 \textcolor{keyword}{public}:}
+\DoxyCodeLine{70     \mbox{\hyperlink{classEdge}{Edge}}(\mbox{\hyperlink{classVertex}{Vertex<T>}} *orig, \mbox{\hyperlink{classVertex}{Vertex<T>}} *dest, \textcolor{keywordtype}{double} w);}
+\DoxyCodeLine{71 }
+\DoxyCodeLine{72     \mbox{\hyperlink{classVertex}{Vertex<T>}} * getDest() \textcolor{keyword}{const};}
+\DoxyCodeLine{73     \textcolor{keywordtype}{double} getWeight() \textcolor{keyword}{const};}
+\DoxyCodeLine{74     \textcolor{keywordtype}{void} setWeight(\textcolor{keywordtype}{double} weight);}
+\DoxyCodeLine{75     \textcolor{keywordtype}{bool} isSelected() \textcolor{keyword}{const};}
+\DoxyCodeLine{76     \mbox{\hyperlink{classVertex}{Vertex<T>}} * getOrig() \textcolor{keyword}{const};}
+\DoxyCodeLine{77     \mbox{\hyperlink{classEdge}{Edge<T>}} *getReverse() \textcolor{keyword}{const};}
+\DoxyCodeLine{78     \textcolor{keywordtype}{double} getFlow() \textcolor{keyword}{const};}
+\DoxyCodeLine{79 }
+\DoxyCodeLine{80     \textcolor{keywordtype}{void} setSelected(\textcolor{keywordtype}{bool} selected);}
+\DoxyCodeLine{81     \textcolor{keywordtype}{void} setReverse(\mbox{\hyperlink{classEdge}{Edge<T>}} *reverse);}
+\DoxyCodeLine{82     \textcolor{keywordtype}{void} setFlow(\textcolor{keywordtype}{double} flow);}
+\DoxyCodeLine{83 \textcolor{keyword}{protected}:}
+\DoxyCodeLine{84     \mbox{\hyperlink{classVertex}{Vertex<T>}} * dest; \textcolor{comment}{// destination vertex}}
+\DoxyCodeLine{85     \textcolor{keywordtype}{double} weight; \textcolor{comment}{// edge weight, can also be used for capacity}}
+\DoxyCodeLine{86 }
+\DoxyCodeLine{87     \textcolor{comment}{// auxiliary fields}}
+\DoxyCodeLine{88     \textcolor{keywordtype}{bool} selected = \textcolor{keyword}{false};}
+\DoxyCodeLine{89 }
+\DoxyCodeLine{90     \textcolor{comment}{// used for bidirectional edges}}
+\DoxyCodeLine{91     \mbox{\hyperlink{classVertex}{Vertex<T>}} *orig;}
+\DoxyCodeLine{92     \mbox{\hyperlink{classEdge}{Edge<T>}} *reverse = \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{93 }
+\DoxyCodeLine{94     \textcolor{keywordtype}{double} flow; \textcolor{comment}{// for flow-\/related problems}}
+\DoxyCodeLine{95 \};}
+\DoxyCodeLine{96 }
+\DoxyCodeLine{97 \textcolor{comment}{/********************** Graph  ****************************/}}
+\DoxyCodeLine{98 }
+\DoxyCodeLine{99 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{100 \textcolor{keyword}{class }\mbox{\hyperlink{classGraph}{Graph}} \{}
+\DoxyCodeLine{101 \textcolor{keyword}{public}:}
+\DoxyCodeLine{102     \mbox{\hyperlink{classGraph}{\string~Graph}}();}
+\DoxyCodeLine{103     \textcolor{comment}{/*}}
+\DoxyCodeLine{104 \textcolor{comment}{    * Auxiliary function to find a vertex with a given the content.}}
+\DoxyCodeLine{105 \textcolor{comment}{    */}}
+\DoxyCodeLine{106     \mbox{\hyperlink{classVertex}{Vertex<T>}} *findVertex(\textcolor{keyword}{const} T \&in) \textcolor{keyword}{const};}
+\DoxyCodeLine{107     \textcolor{comment}{/*}}
+\DoxyCodeLine{108 \textcolor{comment}{     *  Adds a vertex with a given content or info (in) to a graph (this).}}
+\DoxyCodeLine{109 \textcolor{comment}{     *  Returns true if successful, and false if a vertex with that content already exists.}}
+\DoxyCodeLine{110 \textcolor{comment}{     */}}
+\DoxyCodeLine{111     \textcolor{keywordtype}{bool} addVertex(\textcolor{keyword}{const} T \&in);}
+\DoxyCodeLine{112     \textcolor{keywordtype}{bool} removeVertex(\textcolor{keyword}{const} T \&in);}
+\DoxyCodeLine{113 }
+\DoxyCodeLine{114     \textcolor{comment}{/*}}
+\DoxyCodeLine{115 \textcolor{comment}{     * Adds an edge to a graph (this), given the contents of the source and}}
+\DoxyCodeLine{116 \textcolor{comment}{     * destination vertices and the edge weight (w).}}
+\DoxyCodeLine{117 \textcolor{comment}{     * Returns true if successful, and false if the source or destination vertex does not exist.}}
+\DoxyCodeLine{118 \textcolor{comment}{     */}}
+\DoxyCodeLine{119     \textcolor{keywordtype}{bool} addEdge(\textcolor{keyword}{const} T \&sourc, \textcolor{keyword}{const} T \&dest, \textcolor{keywordtype}{double} w);}
+\DoxyCodeLine{120     \textcolor{keywordtype}{bool} removeEdge(\textcolor{keyword}{const} T \&source, \textcolor{keyword}{const} T \&dest);}
+\DoxyCodeLine{121     \textcolor{keywordtype}{bool} addBidirectionalEdge(\textcolor{keyword}{const} T \&sourc, \textcolor{keyword}{const} T \&dest, \textcolor{keywordtype}{double} w);}
+\DoxyCodeLine{122 }
+\DoxyCodeLine{123     \textcolor{keywordtype}{int} getNumVertex() \textcolor{keyword}{const};}
+\DoxyCodeLine{124     std::vector<Vertex<T> *> getVertexSet() \textcolor{keyword}{const};}
+\DoxyCodeLine{125 }
+\DoxyCodeLine{126     std:: vector<T> dfs() \textcolor{keyword}{const};}
+\DoxyCodeLine{127     std:: vector<T> dfs(\textcolor{keyword}{const} T \& source) \textcolor{keyword}{const};}
+\DoxyCodeLine{128     \textcolor{keywordtype}{void} dfsVisit(\mbox{\hyperlink{classVertex}{Vertex<T>}} *v,  std::vector<T> \& res) \textcolor{keyword}{const};}
+\DoxyCodeLine{129     std::vector<T> bfs(\textcolor{keyword}{const} T \& source) \textcolor{keyword}{const};}
+\DoxyCodeLine{130 }
+\DoxyCodeLine{131     \textcolor{keywordtype}{bool} isDAG() \textcolor{keyword}{const};}
+\DoxyCodeLine{132     \textcolor{keywordtype}{bool} \mbox{\hyperlink{classGraph_a06743c0b3e219cfeefa5aade38556cb7}{dfsIsDAG}}(\mbox{\hyperlink{classVertex}{Vertex<T>}} *v) \textcolor{keyword}{const};}
+\DoxyCodeLine{133     std::vector<T> topsort() \textcolor{keyword}{const};}
+\DoxyCodeLine{134 \textcolor{keyword}{protected}:}
+\DoxyCodeLine{135     std::vector<Vertex<T> *> vertexSet;    \textcolor{comment}{// vertex set}}
+\DoxyCodeLine{136 }
+\DoxyCodeLine{137     \textcolor{keywordtype}{double} ** distMatrix = \textcolor{keyword}{nullptr};   \textcolor{comment}{// dist matrix for Floyd-\/Warshall}}
+\DoxyCodeLine{138     \textcolor{keywordtype}{int} **pathMatrix = \textcolor{keyword}{nullptr};   \textcolor{comment}{// path matrix for Floyd-\/Warshall}}
+\DoxyCodeLine{139 }
+\DoxyCodeLine{140     \textcolor{comment}{/*}}
+\DoxyCodeLine{141 \textcolor{comment}{     * Finds the index of the vertex with a given content.}}
+\DoxyCodeLine{142 \textcolor{comment}{     */}}
+\DoxyCodeLine{143     \textcolor{keywordtype}{int} findVertexIdx(\textcolor{keyword}{const} T \&in) \textcolor{keyword}{const};}
+\DoxyCodeLine{144 \};}
+\DoxyCodeLine{145 }
+\DoxyCodeLine{146 \textcolor{keywordtype}{void} deleteMatrix(\textcolor{keywordtype}{int} **m, \textcolor{keywordtype}{int} n);}
+\DoxyCodeLine{147 \textcolor{keywordtype}{void} deleteMatrix(\textcolor{keywordtype}{double} **m, \textcolor{keywordtype}{int} n);}
+\DoxyCodeLine{148 }
+\DoxyCodeLine{149 }
+\DoxyCodeLine{150 \textcolor{comment}{/************************* Vertex  **************************/}}
+\DoxyCodeLine{151 }
+\DoxyCodeLine{152 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{153 \mbox{\hyperlink{classVertex}{Vertex<T>::Vertex}}(T in): info(in) \{\}}
+\DoxyCodeLine{154 \textcolor{comment}{/*}}
+\DoxyCodeLine{155 \textcolor{comment}{ * Auxiliary function to add an outgoing edge to a vertex (this),}}
+\DoxyCodeLine{156 \textcolor{comment}{ * with a given destination vertex (d) and edge weight (w).}}
+\DoxyCodeLine{157 \textcolor{comment}{ */}}
+\DoxyCodeLine{158 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{159 \mbox{\hyperlink{classEdge}{Edge<T>}} * \mbox{\hyperlink{classVertex}{Vertex<T>::addEdge}}(\mbox{\hyperlink{classVertex}{Vertex<T>}} *d, \textcolor{keywordtype}{double} w) \{}
+\DoxyCodeLine{160     \textcolor{keyword}{auto} newEdge = \textcolor{keyword}{new} \mbox{\hyperlink{classEdge}{Edge<T>}}(\textcolor{keyword}{this}, d, w);}
+\DoxyCodeLine{161     adj.push\_back(newEdge);}
+\DoxyCodeLine{162     d-\/>incoming.push\_back(newEdge);}
+\DoxyCodeLine{163     \textcolor{keywordflow}{return} newEdge;}
+\DoxyCodeLine{164 \}}
+\DoxyCodeLine{165 }
+\DoxyCodeLine{166 \textcolor{comment}{/*}}
+\DoxyCodeLine{167 \textcolor{comment}{ * Auxiliary function to remove an outgoing edge (with a given destination (d))}}
+\DoxyCodeLine{168 \textcolor{comment}{ * from a vertex (this).}}
+\DoxyCodeLine{169 \textcolor{comment}{ * Returns true if successful, and false if such edge does not exist.}}
+\DoxyCodeLine{170 \textcolor{comment}{ */}}
+\DoxyCodeLine{171 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{172 \textcolor{keywordtype}{bool} \mbox{\hyperlink{classVertex}{Vertex<T>::removeEdge}}(T in) \{}
+\DoxyCodeLine{173     \textcolor{keywordtype}{bool} removedEdge = \textcolor{keyword}{false};}
+\DoxyCodeLine{174     \textcolor{keyword}{auto} it = adj.begin();}
+\DoxyCodeLine{175     \textcolor{keywordflow}{while} (it != adj.end()) \{}
+\DoxyCodeLine{176         \mbox{\hyperlink{classEdge}{Edge<T>}} *edge = *it;}
+\DoxyCodeLine{177         \mbox{\hyperlink{classVertex}{Vertex<T>}} *dest = edge-\/>getDest();}
+\DoxyCodeLine{178         \textcolor{keywordflow}{if} (dest-\/>getInfo() == in) \{}
+\DoxyCodeLine{179             it = adj.erase(it);}
+\DoxyCodeLine{180             deleteEdge(edge);}
+\DoxyCodeLine{181             removedEdge = \textcolor{keyword}{true}; \textcolor{comment}{// allows for multiple edges to connect the same pair of vertices (multigraph)}}
+\DoxyCodeLine{182         \}}
+\DoxyCodeLine{183         \textcolor{keywordflow}{else} \{}
+\DoxyCodeLine{184             it++;}
+\DoxyCodeLine{185         \}}
+\DoxyCodeLine{186     \}}
+\DoxyCodeLine{187     \textcolor{keywordflow}{return} removedEdge;}
+\DoxyCodeLine{188 \}}
+\DoxyCodeLine{189 }
+\DoxyCodeLine{190 \textcolor{comment}{/*}}
+\DoxyCodeLine{191 \textcolor{comment}{ * Auxiliary function to remove an outgoing edge of a vertex.}}
+\DoxyCodeLine{192 \textcolor{comment}{ */}}
+\DoxyCodeLine{193 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{194 \textcolor{keywordtype}{void} \mbox{\hyperlink{classVertex}{Vertex<T>::removeOutgoingEdges}}() \{}
+\DoxyCodeLine{195     \textcolor{keyword}{auto} it = adj.begin();}
+\DoxyCodeLine{196     \textcolor{keywordflow}{while} (it != adj.end()) \{}
+\DoxyCodeLine{197         \mbox{\hyperlink{classEdge}{Edge<T>}} *edge = *it;}
+\DoxyCodeLine{198         it = adj.erase(it);}
+\DoxyCodeLine{199         deleteEdge(edge);}
+\DoxyCodeLine{200     \}}
+\DoxyCodeLine{201 \}}
+\DoxyCodeLine{202 }
+\DoxyCodeLine{203 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{204 \textcolor{keywordtype}{bool} \mbox{\hyperlink{classVertex}{Vertex<T>::operator<}}(\mbox{\hyperlink{classVertex}{Vertex<T>}} \& vertex)\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{205     \textcolor{keywordflow}{return} this-\/>dist < vertex.dist;}
+\DoxyCodeLine{206 \}}
+\DoxyCodeLine{207 }
+\DoxyCodeLine{208 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{209 T \mbox{\hyperlink{classVertex}{Vertex<T>::getInfo}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{210     \textcolor{keywordflow}{return} this-\/>info;}
+\DoxyCodeLine{211 \}}
+\DoxyCodeLine{212 }
+\DoxyCodeLine{213 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{214 std::vector<Edge<T>*> \mbox{\hyperlink{classVertex}{Vertex<T>::getAdj}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{215     \textcolor{keywordflow}{return} this-\/>adj;}
+\DoxyCodeLine{216 \}}
+\DoxyCodeLine{217 }
+\DoxyCodeLine{218 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{219 \textcolor{keywordtype}{bool} \mbox{\hyperlink{classVertex}{Vertex<T>::isVisited}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{220     \textcolor{keywordflow}{return} this-\/>visited;}
+\DoxyCodeLine{221 \}}
+\DoxyCodeLine{222 }
+\DoxyCodeLine{223 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{224 \textcolor{keywordtype}{bool} \mbox{\hyperlink{classVertex}{Vertex<T>::isProcessing}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{225     \textcolor{keywordflow}{return} this-\/>processing;}
+\DoxyCodeLine{226 \}}
+\DoxyCodeLine{227 }
+\DoxyCodeLine{228 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{229 \textcolor{keywordtype}{unsigned} \textcolor{keywordtype}{int} \mbox{\hyperlink{classVertex}{Vertex<T>::getIndegree}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{230     \textcolor{keywordflow}{return} this-\/>indegree;}
+\DoxyCodeLine{231 \}}
+\DoxyCodeLine{232 }
+\DoxyCodeLine{233 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{234 \textcolor{keywordtype}{double} \mbox{\hyperlink{classVertex}{Vertex<T>::getDist}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{235     \textcolor{keywordflow}{return} this-\/>dist;}
+\DoxyCodeLine{236 \}}
+\DoxyCodeLine{237 }
+\DoxyCodeLine{238 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{239 \mbox{\hyperlink{classEdge}{Edge<T>}} *\mbox{\hyperlink{classVertex}{Vertex<T>::getPath}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{240     \textcolor{keywordflow}{return} this-\/>path;}
+\DoxyCodeLine{241 \}}
+\DoxyCodeLine{242 }
+\DoxyCodeLine{243 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{244 std::vector<Edge<T> *> \mbox{\hyperlink{classVertex}{Vertex<T>::getIncoming}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{245     \textcolor{keywordflow}{return} this-\/>incoming;}
+\DoxyCodeLine{246 \}}
+\DoxyCodeLine{247 }
+\DoxyCodeLine{248 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{249 \textcolor{keywordtype}{void} \mbox{\hyperlink{classVertex}{Vertex<T>::setInfo}}(T in) \{}
+\DoxyCodeLine{250     this-\/>info = in;}
+\DoxyCodeLine{251 \}}
+\DoxyCodeLine{252 }
+\DoxyCodeLine{253 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{254 \textcolor{keywordtype}{void} \mbox{\hyperlink{classVertex}{Vertex<T>::setVisited}}(\textcolor{keywordtype}{bool} visited) \{}
+\DoxyCodeLine{255     this-\/>visited = visited;}
+\DoxyCodeLine{256 \}}
+\DoxyCodeLine{257 }
+\DoxyCodeLine{258 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{259 \textcolor{keywordtype}{void} \mbox{\hyperlink{classVertex}{Vertex<T>::setProcesssing}}(\textcolor{keywordtype}{bool} processing) \{}
+\DoxyCodeLine{260     this-\/>processing = processing;}
+\DoxyCodeLine{261 \}}
+\DoxyCodeLine{262 }
+\DoxyCodeLine{263 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{264 \textcolor{keywordtype}{void} \mbox{\hyperlink{classVertex}{Vertex<T>::setIndegree}}(\textcolor{keywordtype}{unsigned} \textcolor{keywordtype}{int} indegree) \{}
+\DoxyCodeLine{265     this-\/>indegree = indegree;}
+\DoxyCodeLine{266 \}}
+\DoxyCodeLine{267 }
+\DoxyCodeLine{268 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{269 \textcolor{keywordtype}{void} \mbox{\hyperlink{classVertex}{Vertex<T>::setDist}}(\textcolor{keywordtype}{double} dist) \{}
+\DoxyCodeLine{270     this-\/>dist = dist;}
+\DoxyCodeLine{271 \}}
+\DoxyCodeLine{272 }
+\DoxyCodeLine{273 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{274 \textcolor{keywordtype}{void} \mbox{\hyperlink{classVertex}{Vertex<T>::setPath}}(\mbox{\hyperlink{classEdge}{Edge<T>}} *path) \{}
+\DoxyCodeLine{275     this-\/>path = path;}
+\DoxyCodeLine{276 \}}
+\DoxyCodeLine{277 }
+\DoxyCodeLine{278 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{279 \textcolor{keywordtype}{void} \mbox{\hyperlink{classVertex}{Vertex<T>::deleteEdge}}(\mbox{\hyperlink{classEdge}{Edge<T>}} *edge) \{}
+\DoxyCodeLine{280     \mbox{\hyperlink{classVertex}{Vertex<T>}} *dest = edge-\/>getDest();}
+\DoxyCodeLine{281     \textcolor{comment}{// Remove the corresponding edge from the incoming list}}
+\DoxyCodeLine{282     \textcolor{keyword}{auto} it = dest-\/>incoming.begin();}
+\DoxyCodeLine{283     \textcolor{keywordflow}{while} (it != dest-\/>incoming.end()) \{}
+\DoxyCodeLine{284         \textcolor{keywordflow}{if} ((*it)-\/>getOrig()-\/>getInfo() == info) \{}
+\DoxyCodeLine{285             it = dest-\/>incoming.erase(it);}
+\DoxyCodeLine{286         \}}
+\DoxyCodeLine{287         \textcolor{keywordflow}{else} \{}
+\DoxyCodeLine{288             it++;}
+\DoxyCodeLine{289         \}}
+\DoxyCodeLine{290     \}}
+\DoxyCodeLine{291     \textcolor{keyword}{delete} edge;}
+\DoxyCodeLine{292 \}}
+\DoxyCodeLine{293 }
+\DoxyCodeLine{294 \textcolor{comment}{/********************** Edge  ****************************/}}
+\DoxyCodeLine{295 }
+\DoxyCodeLine{296 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{297 \mbox{\hyperlink{classEdge}{Edge<T>::Edge}}(\mbox{\hyperlink{classVertex}{Vertex<T>}} *orig, \mbox{\hyperlink{classVertex}{Vertex<T>}} *dest, \textcolor{keywordtype}{double} w): orig(orig), dest(dest), weight(w) \{\}}
+\DoxyCodeLine{298 }
+\DoxyCodeLine{299 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{300 \mbox{\hyperlink{classVertex}{Vertex<T>}} * \mbox{\hyperlink{classEdge}{Edge<T>::getDest}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{301     \textcolor{keywordflow}{return} this-\/>dest;}
+\DoxyCodeLine{302 \}}
+\DoxyCodeLine{303 }
+\DoxyCodeLine{304 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{305 \textcolor{keywordtype}{double} \mbox{\hyperlink{classEdge}{Edge<T>::getWeight}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{306     \textcolor{keywordflow}{return} this-\/>weight;}
+\DoxyCodeLine{307 \}}
+\DoxyCodeLine{308 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{309 \textcolor{keywordtype}{void} \mbox{\hyperlink{classEdge}{Edge<T>::setWeight}}(\textcolor{keywordtype}{double} weight)\{}
+\DoxyCodeLine{310     this-\/>weight = weight;}
+\DoxyCodeLine{311 \}}
+\DoxyCodeLine{312 }
+\DoxyCodeLine{313 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{314 \mbox{\hyperlink{classVertex}{Vertex<T>}} * \mbox{\hyperlink{classEdge}{Edge<T>::getOrig}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{315     \textcolor{keywordflow}{return} this-\/>orig;}
+\DoxyCodeLine{316 \}}
+\DoxyCodeLine{317 }
+\DoxyCodeLine{318 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{319 \mbox{\hyperlink{classEdge}{Edge<T>}} *\mbox{\hyperlink{classEdge}{Edge<T>::getReverse}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{320     \textcolor{keywordflow}{return} this-\/>reverse;}
+\DoxyCodeLine{321 \}}
+\DoxyCodeLine{322 }
+\DoxyCodeLine{323 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{324 \textcolor{keywordtype}{bool} \mbox{\hyperlink{classEdge}{Edge<T>::isSelected}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{325     \textcolor{keywordflow}{return} this-\/>selected;}
+\DoxyCodeLine{326 \}}
+\DoxyCodeLine{327 }
+\DoxyCodeLine{328 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{329 \textcolor{keywordtype}{double} \mbox{\hyperlink{classEdge}{Edge<T>::getFlow}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{330     \textcolor{keywordflow}{return} flow;}
+\DoxyCodeLine{331 \}}
+\DoxyCodeLine{332 }
+\DoxyCodeLine{333 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{334 \textcolor{keywordtype}{void} \mbox{\hyperlink{classEdge}{Edge<T>::setSelected}}(\textcolor{keywordtype}{bool} selected) \{}
+\DoxyCodeLine{335     this-\/>selected = selected;}
+\DoxyCodeLine{336 \}}
+\DoxyCodeLine{337 }
+\DoxyCodeLine{338 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{339 \textcolor{keywordtype}{void} \mbox{\hyperlink{classEdge}{Edge<T>::setReverse}}(\mbox{\hyperlink{classEdge}{Edge<T>}} *reverse) \{}
+\DoxyCodeLine{340     this-\/>reverse = reverse;}
+\DoxyCodeLine{341 \}}
+\DoxyCodeLine{342 }
+\DoxyCodeLine{343 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{344 \textcolor{keywordtype}{void} \mbox{\hyperlink{classEdge}{Edge<T>::setFlow}}(\textcolor{keywordtype}{double} flow) \{}
+\DoxyCodeLine{345     this-\/>flow = flow;}
+\DoxyCodeLine{346 \}}
+\DoxyCodeLine{347 }
+\DoxyCodeLine{348 \textcolor{comment}{/********************** Graph  ****************************/}}
+\DoxyCodeLine{349 }
+\DoxyCodeLine{350 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{351 \textcolor{keywordtype}{int} \mbox{\hyperlink{classGraph}{Graph<T>::getNumVertex}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{352     \textcolor{keywordflow}{return} vertexSet.size();}
+\DoxyCodeLine{353 \}}
+\DoxyCodeLine{354 }
+\DoxyCodeLine{355 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{356 std::vector<Vertex<T> *> \mbox{\hyperlink{classGraph}{Graph<T>::getVertexSet}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{357     \textcolor{keywordflow}{return} vertexSet;}
+\DoxyCodeLine{358 \}}
+\DoxyCodeLine{359 }
+\DoxyCodeLine{360 \textcolor{comment}{/*}}
+\DoxyCodeLine{361 \textcolor{comment}{ * Auxiliary function to find a vertex with a given content.}}
+\DoxyCodeLine{362 \textcolor{comment}{ */}}
+\DoxyCodeLine{363 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{364 \mbox{\hyperlink{classVertex}{Vertex<T>}} * \mbox{\hyperlink{classGraph}{Graph<T>::findVertex}}(\textcolor{keyword}{const} T \&in)\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{365     \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} v : vertexSet)}
+\DoxyCodeLine{366         \textcolor{keywordflow}{if} (v-\/>getInfo() == in)}
+\DoxyCodeLine{367             \textcolor{keywordflow}{return} v;}
+\DoxyCodeLine{368     \textcolor{keywordflow}{return} \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{369 \}}
+\DoxyCodeLine{370 }
+\DoxyCodeLine{371 \textcolor{comment}{/*}}
+\DoxyCodeLine{372 \textcolor{comment}{ * Finds the index of the vertex with a given content.}}
+\DoxyCodeLine{373 \textcolor{comment}{ */}}
+\DoxyCodeLine{374 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{375 \textcolor{keywordtype}{int} \mbox{\hyperlink{classGraph}{Graph<T>::findVertexIdx}}(\textcolor{keyword}{const} T \&in)\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{376     \textcolor{keywordflow}{for} (\textcolor{keywordtype}{unsigned} i = 0; i < vertexSet.size(); i++)}
+\DoxyCodeLine{377         \textcolor{keywordflow}{if} (vertexSet[i]-\/>getInfo() == in)}
+\DoxyCodeLine{378             \textcolor{keywordflow}{return} i;}
+\DoxyCodeLine{379     \textcolor{keywordflow}{return} -\/1;}
+\DoxyCodeLine{380 \}}
+\DoxyCodeLine{381 \textcolor{comment}{/*}}
+\DoxyCodeLine{382 \textcolor{comment}{ *  Adds a vertex with a given content or info (in) to a graph (this).}}
+\DoxyCodeLine{383 \textcolor{comment}{ *  Returns true if successful, and false if a vertex with that content already exists.}}
+\DoxyCodeLine{384 \textcolor{comment}{ */}}
+\DoxyCodeLine{385 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{386 \textcolor{keywordtype}{bool} \mbox{\hyperlink{classGraph}{Graph<T>::addVertex}}(\textcolor{keyword}{const} T \&in) \{}
+\DoxyCodeLine{387     \textcolor{keywordflow}{if} (findVertex(in) != \textcolor{keyword}{nullptr})}
+\DoxyCodeLine{388         \textcolor{keywordflow}{return} \textcolor{keyword}{false};}
+\DoxyCodeLine{389     vertexSet.push\_back(\textcolor{keyword}{new} \mbox{\hyperlink{classVertex}{Vertex<T>}}(in));}
+\DoxyCodeLine{390     \textcolor{keywordflow}{return} \textcolor{keyword}{true};}
+\DoxyCodeLine{391 \}}
+\DoxyCodeLine{392 }
+\DoxyCodeLine{393 \textcolor{comment}{/*}}
+\DoxyCodeLine{394 \textcolor{comment}{ *  Removes a vertex with a given content (in) from a graph (this), and}}
+\DoxyCodeLine{395 \textcolor{comment}{ *  all outgoing and incoming edges.}}
+\DoxyCodeLine{396 \textcolor{comment}{ *  Returns true if successful, and false if such vertex does not exist.}}
+\DoxyCodeLine{397 \textcolor{comment}{ */}}
+\DoxyCodeLine{398 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{399 \textcolor{keywordtype}{bool} \mbox{\hyperlink{classGraph}{Graph<T>::removeVertex}}(\textcolor{keyword}{const} T \&in) \{}
+\DoxyCodeLine{400     \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} it = vertexSet.begin(); it != vertexSet.end(); it++) \{}
+\DoxyCodeLine{401         \textcolor{keywordflow}{if} ((*it)-\/>getInfo() == in) \{}
+\DoxyCodeLine{402             \textcolor{keyword}{auto} v = *it;}
+\DoxyCodeLine{403             v-\/>removeOutgoingEdges();}
+\DoxyCodeLine{404             \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} u : vertexSet) \{}
+\DoxyCodeLine{405                 u-\/>removeEdge(v-\/>getInfo());}
+\DoxyCodeLine{406             \}}
+\DoxyCodeLine{407             vertexSet.erase(it);}
+\DoxyCodeLine{408             \textcolor{keyword}{delete} v;}
+\DoxyCodeLine{409             \textcolor{keywordflow}{return} \textcolor{keyword}{true};}
+\DoxyCodeLine{410         \}}
+\DoxyCodeLine{411     \}}
+\DoxyCodeLine{412     \textcolor{keywordflow}{return} \textcolor{keyword}{false};}
+\DoxyCodeLine{413 \}}
+\DoxyCodeLine{414 }
+\DoxyCodeLine{415 \textcolor{comment}{/*}}
+\DoxyCodeLine{416 \textcolor{comment}{ * Adds an edge to a graph (this), given the contents of the source and}}
+\DoxyCodeLine{417 \textcolor{comment}{ * destination vertices and the edge weight (w).}}
+\DoxyCodeLine{418 \textcolor{comment}{ * Returns true if successful, and false if the source or destination vertex does not exist.}}
+\DoxyCodeLine{419 \textcolor{comment}{ */}}
+\DoxyCodeLine{420 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{421 \textcolor{keywordtype}{bool} \mbox{\hyperlink{classGraph}{Graph<T>::addEdge}}(\textcolor{keyword}{const} T \&sourc, \textcolor{keyword}{const} T \&dest, \textcolor{keywordtype}{double} w) \{}
+\DoxyCodeLine{422     \textcolor{keyword}{auto} v1 = findVertex(sourc);}
+\DoxyCodeLine{423     \textcolor{keyword}{auto} v2 = findVertex(dest);}
+\DoxyCodeLine{424     \textcolor{keywordflow}{if} (v1 == \textcolor{keyword}{nullptr} || v2 == \textcolor{keyword}{nullptr})}
+\DoxyCodeLine{425         \textcolor{keywordflow}{return} \textcolor{keyword}{false};}
+\DoxyCodeLine{426     v1-\/>addEdge(v2, w);}
+\DoxyCodeLine{427     \textcolor{keywordflow}{return} \textcolor{keyword}{true};}
+\DoxyCodeLine{428 \}}
+\DoxyCodeLine{429 }
+\DoxyCodeLine{430 \textcolor{comment}{/*}}
+\DoxyCodeLine{431 \textcolor{comment}{ * Removes an edge from a graph (this).}}
+\DoxyCodeLine{432 \textcolor{comment}{ * The edge is identified by the source (sourc) and destination (dest) contents.}}
+\DoxyCodeLine{433 \textcolor{comment}{ * Returns true if successful, and false if such edge does not exist.}}
+\DoxyCodeLine{434 \textcolor{comment}{ */}}
+\DoxyCodeLine{435 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{436 \textcolor{keywordtype}{bool} \mbox{\hyperlink{classGraph}{Graph<T>::removeEdge}}(\textcolor{keyword}{const} T \&sourc, \textcolor{keyword}{const} T \&dest) \{}
+\DoxyCodeLine{437     \mbox{\hyperlink{classVertex}{Vertex<T>}} * srcVertex = findVertex(sourc);}
+\DoxyCodeLine{438     \textcolor{keywordflow}{if} (srcVertex == \textcolor{keyword}{nullptr}) \{}
+\DoxyCodeLine{439         \textcolor{keywordflow}{return} \textcolor{keyword}{false};}
+\DoxyCodeLine{440     \}}
+\DoxyCodeLine{441     \textcolor{keywordflow}{return} srcVertex-\/>removeEdge(dest);}
+\DoxyCodeLine{442 \}}
+\DoxyCodeLine{443 }
+\DoxyCodeLine{444 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{445 \textcolor{keywordtype}{bool} \mbox{\hyperlink{classGraph}{Graph<T>::addBidirectionalEdge}}(\textcolor{keyword}{const} T \&sourc, \textcolor{keyword}{const} T \&dest, \textcolor{keywordtype}{double} w) \{}
+\DoxyCodeLine{446     \textcolor{keyword}{auto} v1 = findVertex(sourc);}
+\DoxyCodeLine{447     \textcolor{keyword}{auto} v2 = findVertex(dest);}
+\DoxyCodeLine{448     \textcolor{keywordflow}{if} (v1 == \textcolor{keyword}{nullptr} || v2 == \textcolor{keyword}{nullptr})}
+\DoxyCodeLine{449         \textcolor{keywordflow}{return} \textcolor{keyword}{false};}
+\DoxyCodeLine{450     \textcolor{keyword}{auto} e1 = v1-\/>addEdge(v2, w);}
+\DoxyCodeLine{451     \textcolor{keyword}{auto} e2 = v2-\/>addEdge(v1, w);}
+\DoxyCodeLine{452     e1-\/>setReverse(e2);}
+\DoxyCodeLine{453     e2-\/>setReverse(e1);}
+\DoxyCodeLine{454     \textcolor{keywordflow}{return} \textcolor{keyword}{true};}
+\DoxyCodeLine{455 \}}
+\DoxyCodeLine{456 }
+\DoxyCodeLine{457 \textcolor{comment}{/****************** DFS ********************/}}
+\DoxyCodeLine{458 }
+\DoxyCodeLine{459 \textcolor{comment}{/*}}
+\DoxyCodeLine{460 \textcolor{comment}{ * Performs a depth-\/first search (dfs) traversal in a graph (this).}}
+\DoxyCodeLine{461 \textcolor{comment}{ * Returns a vector with the contents of the vertices by dfs order.}}
+\DoxyCodeLine{462 \textcolor{comment}{ */}}
+\DoxyCodeLine{463 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{464 std::vector<T> \mbox{\hyperlink{classGraph}{Graph<T>::dfs}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{465     std::vector<T> res;}
+\DoxyCodeLine{466     \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} v : vertexSet)}
+\DoxyCodeLine{467         v-\/>setVisited(\textcolor{keyword}{false});}
+\DoxyCodeLine{468     \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} v : vertexSet)}
+\DoxyCodeLine{469         \textcolor{keywordflow}{if} (!v-\/>isVisited())}
+\DoxyCodeLine{470             dfsVisit(v, res);}
+\DoxyCodeLine{471     \textcolor{keywordflow}{return} res;}
+\DoxyCodeLine{472 \}}
+\DoxyCodeLine{473 }
+\DoxyCodeLine{474 \textcolor{comment}{/*}}
+\DoxyCodeLine{475 \textcolor{comment}{ * Performs a depth-\/first search (dfs) in a graph (this) from the source node.}}
+\DoxyCodeLine{476 \textcolor{comment}{ * Returns a vector with the contents of the vertices by dfs order.}}
+\DoxyCodeLine{477 \textcolor{comment}{ */}}
+\DoxyCodeLine{478 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{479 std::vector<T> \mbox{\hyperlink{classGraph}{Graph<T>::dfs}}(\textcolor{keyword}{const} T \& source)\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{480     std::vector<int> res;}
+\DoxyCodeLine{481     \textcolor{comment}{// Get the source vertex}}
+\DoxyCodeLine{482     \textcolor{keyword}{auto} s = findVertex(source);}
+\DoxyCodeLine{483     \textcolor{keywordflow}{if} (s == \textcolor{keyword}{nullptr}) \{}
+\DoxyCodeLine{484         \textcolor{keywordflow}{return} res;}
+\DoxyCodeLine{485     \}}
+\DoxyCodeLine{486     \textcolor{comment}{// Set that no vertex has been visited yet}}
+\DoxyCodeLine{487     \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} v : vertexSet) \{}
+\DoxyCodeLine{488         v-\/>setVisited(\textcolor{keyword}{false});}
+\DoxyCodeLine{489     \}}
+\DoxyCodeLine{490     \textcolor{comment}{// Perform the actual DFS using recursion}}
+\DoxyCodeLine{491     dfsVisit(s, res);}
+\DoxyCodeLine{492 }
+\DoxyCodeLine{493     \textcolor{keywordflow}{return} res;}
+\DoxyCodeLine{494 \}}
+\DoxyCodeLine{495 }
+\DoxyCodeLine{496 \textcolor{comment}{/*}}
+\DoxyCodeLine{497 \textcolor{comment}{ * Auxiliary function that visits a vertex (v) and its adjacent, recursively.}}
+\DoxyCodeLine{498 \textcolor{comment}{ * Updates a parameter with the list of visited node contents.}}
+\DoxyCodeLine{499 \textcolor{comment}{ */}}
+\DoxyCodeLine{500 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{501 \textcolor{keywordtype}{void} \mbox{\hyperlink{classGraph}{Graph<T>::dfsVisit}}(\mbox{\hyperlink{classVertex}{Vertex<T>}} *v, std::vector<T> \& res)\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{502     v-\/>setVisited(\textcolor{keyword}{true});}
+\DoxyCodeLine{503     res.push\_back(v-\/>getInfo());}
+\DoxyCodeLine{504     \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} \& e : v-\/>getAdj()) \{}
+\DoxyCodeLine{505         \textcolor{keyword}{auto} w = e-\/>getDest();}
+\DoxyCodeLine{506         \textcolor{keywordflow}{if} (!w-\/>isVisited()) \{}
+\DoxyCodeLine{507             dfsVisit(w, res);}
+\DoxyCodeLine{508         \}}
+\DoxyCodeLine{509     \}}
+\DoxyCodeLine{510 \}}
+\DoxyCodeLine{511 }
+\DoxyCodeLine{512 \textcolor{comment}{/****************** BFS ********************/}}
+\DoxyCodeLine{513 \textcolor{comment}{/*}}
+\DoxyCodeLine{514 \textcolor{comment}{ * Performs a breadth-\/first search (bfs) in a graph (this), starting}}
+\DoxyCodeLine{515 \textcolor{comment}{ * from the vertex with the given source contents (source).}}
+\DoxyCodeLine{516 \textcolor{comment}{ * Returns a vector with the contents of the vertices by bfs order.}}
+\DoxyCodeLine{517 \textcolor{comment}{ */}}
+\DoxyCodeLine{518 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{519 std::vector<T> \mbox{\hyperlink{classGraph}{Graph<T>::bfs}}(\textcolor{keyword}{const} T \& source)\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{520     std::vector<int> res;}
+\DoxyCodeLine{521     \textcolor{comment}{// Get the source vertex}}
+\DoxyCodeLine{522     \textcolor{keyword}{auto} s = findVertex(source);}
+\DoxyCodeLine{523     \textcolor{keywordflow}{if} (s == \textcolor{keyword}{nullptr}) \{}
+\DoxyCodeLine{524         \textcolor{keywordflow}{return} res;}
+\DoxyCodeLine{525     \}}
+\DoxyCodeLine{526 }
+\DoxyCodeLine{527     \textcolor{comment}{// Set that no vertex has been visited yet}}
+\DoxyCodeLine{528     \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} v : vertexSet) \{}
+\DoxyCodeLine{529         v-\/>setVisited(\textcolor{keyword}{false});}
+\DoxyCodeLine{530     \}}
+\DoxyCodeLine{531 }
+\DoxyCodeLine{532     \textcolor{comment}{// Perform the actual BFS using a queue}}
+\DoxyCodeLine{533     std::queue<Vertex<T> *> q;}
+\DoxyCodeLine{534     q.push(s);}
+\DoxyCodeLine{535     s-\/>setVisited(\textcolor{keyword}{true});}
+\DoxyCodeLine{536     \textcolor{keywordflow}{while} (!q.empty()) \{}
+\DoxyCodeLine{537         \textcolor{keyword}{auto} v = q.front();}
+\DoxyCodeLine{538         q.pop();}
+\DoxyCodeLine{539         res.push\_back(v-\/>getInfo());}
+\DoxyCodeLine{540         \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} \& e : v-\/>getAdj()) \{}
+\DoxyCodeLine{541             \textcolor{keyword}{auto} w = e-\/>getDest();}
+\DoxyCodeLine{542             \textcolor{keywordflow}{if} ( ! w-\/>isVisited()) \{}
+\DoxyCodeLine{543                 q.push(w);}
+\DoxyCodeLine{544                 w-\/>setVisited(\textcolor{keyword}{true});}
+\DoxyCodeLine{545             \}}
+\DoxyCodeLine{546         \}}
+\DoxyCodeLine{547     \}}
+\DoxyCodeLine{548     \textcolor{keywordflow}{return} res;}
+\DoxyCodeLine{549 \}}
+\DoxyCodeLine{550 }
+\DoxyCodeLine{551 \textcolor{comment}{/****************** isDAG  ********************/}}
+\DoxyCodeLine{552 \textcolor{comment}{/*}}
+\DoxyCodeLine{553 \textcolor{comment}{ * Performs a depth-\/first search in a graph (this), to determine if the graph}}
+\DoxyCodeLine{554 \textcolor{comment}{ * is acyclic (acyclic directed graph or DAG).}}
+\DoxyCodeLine{555 \textcolor{comment}{ * During the search, a cycle is found if an edge connects to a vertex}}
+\DoxyCodeLine{556 \textcolor{comment}{ * that is being processed in the stack of recursive calls (see theoretical classes).}}
+\DoxyCodeLine{557 \textcolor{comment}{ * Returns true if the graph is acyclic, and false otherwise.}}
+\DoxyCodeLine{558 \textcolor{comment}{ */}}
+\DoxyCodeLine{559 }
+\DoxyCodeLine{560 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{561 \textcolor{keywordtype}{bool} \mbox{\hyperlink{classGraph}{Graph<T>::isDAG}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{562     \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} v : vertexSet) \{}
+\DoxyCodeLine{563         v-\/>setVisited(\textcolor{keyword}{false});}
+\DoxyCodeLine{564         v-\/>setProcesssing(\textcolor{keyword}{false});}
+\DoxyCodeLine{565     \}}
+\DoxyCodeLine{566     \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} v : vertexSet) \{}
+\DoxyCodeLine{567         \textcolor{keywordflow}{if} (! v-\/>isVisited()) \{}
+\DoxyCodeLine{568             \textcolor{keywordflow}{if} ( ! dfsIsDAG(v) ) \textcolor{keywordflow}{return} \textcolor{keyword}{false};}
+\DoxyCodeLine{569         \}}
+\DoxyCodeLine{570     \}}
+\DoxyCodeLine{571     \textcolor{keywordflow}{return} \textcolor{keyword}{true};}
+\DoxyCodeLine{572 \}}
+\DoxyCodeLine{573 }
+\DoxyCodeLine{578 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{579 \textcolor{keywordtype}{bool} \mbox{\hyperlink{classGraph_a06743c0b3e219cfeefa5aade38556cb7}{Graph<T>::dfsIsDAG}}(\mbox{\hyperlink{classVertex}{Vertex<T>}} *v)\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{580     v-\/>setVisited(\textcolor{keyword}{true});}
+\DoxyCodeLine{581     v-\/>setProcesssing(\textcolor{keyword}{true});}
+\DoxyCodeLine{582     \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} e : v-\/>getAdj()) \{}
+\DoxyCodeLine{583         \textcolor{keyword}{auto} w = e-\/>getDest();}
+\DoxyCodeLine{584         \textcolor{keywordflow}{if} (w-\/>isProcessing()) \textcolor{keywordflow}{return} \textcolor{keyword}{false};}
+\DoxyCodeLine{585         \textcolor{keywordflow}{if} (! w-\/>isVisited()) \{}
+\DoxyCodeLine{586             \textcolor{keywordflow}{if} (! dfsIsDAG(w)) \textcolor{keywordflow}{return} \textcolor{keyword}{false};}
+\DoxyCodeLine{587         \}}
+\DoxyCodeLine{588     \}}
+\DoxyCodeLine{589     v-\/>setProcesssing(\textcolor{keyword}{false});}
+\DoxyCodeLine{590     \textcolor{keywordflow}{return} \textcolor{keyword}{true};}
+\DoxyCodeLine{591 \}}
+\DoxyCodeLine{592 }
+\DoxyCodeLine{593 \textcolor{comment}{/****************** toposort ********************/}}
+\DoxyCodeLine{594 \textcolor{comment}{//=============================================================================}}
+\DoxyCodeLine{595 \textcolor{comment}{// Exercise 1: Topological Sorting}}
+\DoxyCodeLine{596 \textcolor{comment}{//=============================================================================}}
+\DoxyCodeLine{597 \textcolor{comment}{// TODO}}
+\DoxyCodeLine{598 \textcolor{comment}{/*}}
+\DoxyCodeLine{599 \textcolor{comment}{ * Performs a topological sorting of the vertices of a graph (this).}}
+\DoxyCodeLine{600 \textcolor{comment}{ * Returns a vector with the contents of the vertices by topological order.}}
+\DoxyCodeLine{601 \textcolor{comment}{ * If the graph has cycles, returns an empty vector.}}
+\DoxyCodeLine{602 \textcolor{comment}{ * Follows the algorithm described in theoretical classes.}}
+\DoxyCodeLine{603 \textcolor{comment}{ */}}
+\DoxyCodeLine{604 }
+\DoxyCodeLine{605 \textcolor{keyword}{template}<\textcolor{keyword}{class} T>}
+\DoxyCodeLine{606 std::vector<T> \mbox{\hyperlink{classGraph}{Graph<T>::topsort}}()\textcolor{keyword}{ const }\{}
+\DoxyCodeLine{607     std::vector<int> res;}
+\DoxyCodeLine{608 }
+\DoxyCodeLine{609     \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} v : vertexSet) \{}
+\DoxyCodeLine{610         v-\/>setIndegree(0);}
+\DoxyCodeLine{611     \}}
+\DoxyCodeLine{612     \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} v : vertexSet) \{}
+\DoxyCodeLine{613         \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} e : v-\/>getAdj()) \{}
+\DoxyCodeLine{614             \textcolor{keywordtype}{unsigned} \textcolor{keywordtype}{int} indegree = e-\/>getDest()-\/>getIndegree();}
+\DoxyCodeLine{615             e-\/>getDest()-\/>setIndegree(indegree + 1);}
+\DoxyCodeLine{616         \}}
+\DoxyCodeLine{617     \}}
+\DoxyCodeLine{618 }
+\DoxyCodeLine{619     std::queue<Vertex<T> *> q;}
+\DoxyCodeLine{620     \textcolor{keywordflow}{for} (\textcolor{keyword}{auto} v : vertexSet) \{}
+\DoxyCodeLine{621         \textcolor{keywordflow}{if} (v-\/>getIndegree() == 0) \{}
+\DoxyCodeLine{622             q.push(v);}
+\DoxyCodeLine{623         \}}
+\DoxyCodeLine{624     \}}
+\DoxyCodeLine{625 }
+\DoxyCodeLine{626     \textcolor{keywordflow}{while}( !q.empty() ) \{}
+\DoxyCodeLine{627         \mbox{\hyperlink{classVertex}{Vertex<T>}} * v = q.front();}
+\DoxyCodeLine{628         q.pop();}
+\DoxyCodeLine{629         res.push\_back(v-\/>getInfo());}
+\DoxyCodeLine{630         \textcolor{keywordflow}{for}(\textcolor{keyword}{auto} e : v-\/>getAdj()) \{}
+\DoxyCodeLine{631             \textcolor{keyword}{auto} w = e-\/>getDest();}
+\DoxyCodeLine{632             w-\/>setIndegree(w-\/>getIndegree() -\/ 1);}
+\DoxyCodeLine{633             \textcolor{keywordflow}{if}(w-\/>getIndegree() == 0) \{}
+\DoxyCodeLine{634                 q.push(w);}
+\DoxyCodeLine{635             \}}
+\DoxyCodeLine{636         \}}
+\DoxyCodeLine{637     \}}
+\DoxyCodeLine{638 }
+\DoxyCodeLine{639     \textcolor{keywordflow}{if} ( res.size() != vertexSet.size() ) \{}
+\DoxyCodeLine{640         \textcolor{comment}{//std::cout << "{}Impossible topological ordering!"{} << std::endl;}}
+\DoxyCodeLine{641         res.clear();}
+\DoxyCodeLine{642         \textcolor{keywordflow}{return} res;}
+\DoxyCodeLine{643     \}}
+\DoxyCodeLine{644 }
+\DoxyCodeLine{645     \textcolor{keywordflow}{return} res;}
+\DoxyCodeLine{646 \}}
+\DoxyCodeLine{647 }
+\DoxyCodeLine{648 \textcolor{keyword}{inline} \textcolor{keywordtype}{void} deleteMatrix(\textcolor{keywordtype}{int} **m, \textcolor{keywordtype}{int} n) \{}
+\DoxyCodeLine{649     \textcolor{keywordflow}{if} (m != \textcolor{keyword}{nullptr}) \{}
+\DoxyCodeLine{650         \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} i = 0; i < n; i++)}
+\DoxyCodeLine{651             \textcolor{keywordflow}{if} (m[i] != \textcolor{keyword}{nullptr})}
+\DoxyCodeLine{652                 \textcolor{keyword}{delete} [] m[i];}
+\DoxyCodeLine{653         \textcolor{keyword}{delete} [] m;}
+\DoxyCodeLine{654     \}}
+\DoxyCodeLine{655 \}}
+\DoxyCodeLine{656 }
+\DoxyCodeLine{657 \textcolor{keyword}{inline} \textcolor{keywordtype}{void} deleteMatrix(\textcolor{keywordtype}{double} **m, \textcolor{keywordtype}{int} n) \{}
+\DoxyCodeLine{658     \textcolor{keywordflow}{if} (m != \textcolor{keyword}{nullptr}) \{}
+\DoxyCodeLine{659         \textcolor{keywordflow}{for} (\textcolor{keywordtype}{int} i = 0; i < n; i++)}
+\DoxyCodeLine{660             \textcolor{keywordflow}{if} (m[i] != \textcolor{keyword}{nullptr})}
+\DoxyCodeLine{661                 \textcolor{keyword}{delete} [] m[i];}
+\DoxyCodeLine{662         \textcolor{keyword}{delete} [] m;}
+\DoxyCodeLine{663     \}}
+\DoxyCodeLine{664 \}}
+\DoxyCodeLine{665 }
+\DoxyCodeLine{666 \textcolor{keyword}{template} <\textcolor{keyword}{class} T>}
+\DoxyCodeLine{667 \mbox{\hyperlink{classGraph}{Graph<T>::\string~Graph}}() \{}
+\DoxyCodeLine{668     deleteMatrix(distMatrix, vertexSet.size());}
+\DoxyCodeLine{669     deleteMatrix(pathMatrix, vertexSet.size());}
+\DoxyCodeLine{670 \}}
+\DoxyCodeLine{671 }
+\DoxyCodeLine{672 \textcolor{preprocessor}{\#endif }\textcolor{comment}{/* DA\_TP\_CLASSES\_GRAPH */}\textcolor{preprocessor}{}}
+
+\end{DoxyCode}

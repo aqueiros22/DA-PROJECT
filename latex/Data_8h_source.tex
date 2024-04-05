@@ -1,0 +1,78 @@
+\hypertarget{Data_8h_source}{}\doxysection{Data.\+h}
+\label{Data_8h_source}\index{headers/Data.h@{headers/Data.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{1 \textcolor{comment}{//}}
+\DoxyCodeLine{2 \textcolor{comment}{// Created by aqueiros\_22 on 04-\/03-\/2024.}}
+\DoxyCodeLine{3 \textcolor{comment}{//}}
+\DoxyCodeLine{4 }
+\DoxyCodeLine{5 \textcolor{preprocessor}{\#ifndef PROJETO\_DATA\_H}}
+\DoxyCodeLine{6 \textcolor{preprocessor}{\#define PROJETO\_DATA\_H}}
+\DoxyCodeLine{7 \textcolor{preprocessor}{\#include <string>}}
+\DoxyCodeLine{8 \textcolor{preprocessor}{\#include "{}Graph.h"{}}}
+\DoxyCodeLine{9 \textcolor{preprocessor}{\#include <string>}}
+\DoxyCodeLine{10 \textcolor{preprocessor}{\#include <vector>}}
+\DoxyCodeLine{11 \textcolor{preprocessor}{\#include <fstream>}}
+\DoxyCodeLine{12 \textcolor{preprocessor}{\#include <sstream>}}
+\DoxyCodeLine{13 \textcolor{preprocessor}{\#include <iostream>}}
+\DoxyCodeLine{14 \textcolor{preprocessor}{\#include <unordered\_set>}}
+\DoxyCodeLine{15 \textcolor{preprocessor}{\#include <algorithm>}}
+\DoxyCodeLine{16 \textcolor{preprocessor}{\#include <limits>}}
+\DoxyCodeLine{17 \textcolor{preprocessor}{\#include <unordered\_map>}}
+\DoxyCodeLine{18 \textcolor{preprocessor}{\#include <map>}}
+\DoxyCodeLine{19 \textcolor{preprocessor}{\#include "{}City.h"{}}}
+\DoxyCodeLine{20 \textcolor{preprocessor}{\#include "{}Reservoir.h"{}}}
+\DoxyCodeLine{21 \textcolor{preprocessor}{\#include "{}Stations.h"{}}}
+\DoxyCodeLine{22 \textcolor{preprocessor}{\#include "{}Pipe.h"{}}}
+\DoxyCodeLine{23 \textcolor{preprocessor}{\#define PIPES "{}../../csv/Pipes.csv"{}}}
+\DoxyCodeLine{24 \textcolor{preprocessor}{\#define STATIONS "{}../../csv/Stations.csv"{}}}
+\DoxyCodeLine{25 \textcolor{preprocessor}{\#define CITIES "{}../../csv/Cities.csv"{}}}
+\DoxyCodeLine{26 \textcolor{preprocessor}{\#define RESERVOIRS "{}../../csv/Reservoir.csv"{}}}
+\DoxyCodeLine{27 \textcolor{keyword}{using namespace }std;}
+\DoxyCodeLine{31 \textcolor{keyword}{class }\mbox{\hyperlink{classData}{Data}} \{}
+\DoxyCodeLine{32 \textcolor{keyword}{private}:}
+\DoxyCodeLine{33     \textcolor{comment}{/*+ @brief A pointer to a graph data structure that represents the network of pipes. The graph contains vertices representing reservoirs, pumping stations and cities, and edges that represents the pipes */}}
+\DoxyCodeLine{34     \mbox{\hyperlink{classGraph}{Graph<string>}}* pipes\_G;}
+\DoxyCodeLine{38     unordered\_map<string, City*> cities\_;}
+\DoxyCodeLine{42     unordered\_map<string, Reservoir*> reservoirs\_;}
+\DoxyCodeLine{46     unordered\_map<string, Stations*> stations\_;}
+\DoxyCodeLine{50     unordered\_multimap<string, Pipe*> pipes\_;}
+\DoxyCodeLine{51 \textcolor{keyword}{public}:}
+\DoxyCodeLine{52     \mbox{\hyperlink{classData_af11f741cb7f587e2e495452a8905a22a}{Data}}();}
+\DoxyCodeLine{53     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_a2e8a6d55b0d24507bedd5bb56fc4113e}{read\_pipes}}();}
+\DoxyCodeLine{54     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_a0dd50a5fc4c2b5ee7f1df98c4833a561}{read\_stations}}();}
+\DoxyCodeLine{55     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_a1e3e0d445c784df09194aa99fc11d1ec}{read\_reservoirs}}();}
+\DoxyCodeLine{56     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_a8797dd58e363976ab3f7163e6971466a}{read\_cities}}();}
+\DoxyCodeLine{57 }
+\DoxyCodeLine{58     unordered\_map<string, City*> \mbox{\hyperlink{classData_a9affad4bd6a466508bdafc8cc8a5d37d}{getCities}}();}
+\DoxyCodeLine{59     unordered\_map<string, Reservoir*> \mbox{\hyperlink{classData_a0047866f41497a2075561856b678913b}{getReservoirs}}();}
+\DoxyCodeLine{60     unordered\_map<string, Stations*> \mbox{\hyperlink{classData_a640e6ebf32f801f0e2ac43da07a4267f}{getStations}}();}
+\DoxyCodeLine{61     unordered\_multimap<string, Pipe *> \mbox{\hyperlink{classData_a12c4c1ad3ad439b27384b04aa8891867}{getPipes}}();}
+\DoxyCodeLine{62     \mbox{\hyperlink{classGraph}{Graph<string>}}* \mbox{\hyperlink{classData_a09221d4646ceee8c7a66d8bf66546c90}{getGraph}}();}
+\DoxyCodeLine{63 }
+\DoxyCodeLine{64 }
+\DoxyCodeLine{65     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_aea2678445905fca47115f4db5b103d31}{testAndVisit}}(queue< \mbox{\hyperlink{classVertex}{Vertex<string>}}*> \&q, \mbox{\hyperlink{classEdge}{Edge<string>}} *e, \mbox{\hyperlink{classVertex}{Vertex<string>}} *w, \textcolor{keywordtype}{double} residual);}
+\DoxyCodeLine{66     \textcolor{keywordtype}{bool} \mbox{\hyperlink{classData_ad996939822509abc2c947a5c07784940}{findAugmentingPath}}(\mbox{\hyperlink{classGraph}{Graph<string>}} *g, \mbox{\hyperlink{classVertex}{Vertex<string>}} *s, \mbox{\hyperlink{classVertex}{Vertex<string>}} *t);}
+\DoxyCodeLine{67     \textcolor{keywordtype}{double} \mbox{\hyperlink{classData_a93547d38e0421619396b20eb40207f64}{findMinResidualAlongPath}}(\mbox{\hyperlink{classVertex}{Vertex<string>}} *s, \mbox{\hyperlink{classVertex}{Vertex<string>}} *t);}
+\DoxyCodeLine{68     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_a2abc8f8f7ce579060db6f8260687b0e3}{augmentFlowAlongPath}}(\mbox{\hyperlink{classVertex}{Vertex<string>}} *s, \mbox{\hyperlink{classVertex}{Vertex<string>}} *t, \textcolor{keywordtype}{double} f);}
+\DoxyCodeLine{69     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_a3d8fa75d506a5ac85db619040e0b5e20}{edmondsKarpMaxFlow}}(\mbox{\hyperlink{classGraph}{Graph<string>}} *g, \textcolor{keywordtype}{string} source, \textcolor{keywordtype}{string} target);}
+\DoxyCodeLine{70     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_a5f234d4d24f9718943494cd0f966aa60}{createSuperSourceandSink}}(\mbox{\hyperlink{classGraph}{Graph<string>}} *g);}
+\DoxyCodeLine{71     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_afce78149b27919c15bab2b6bf79e4af2}{destroySuperSourceandSink}}(\mbox{\hyperlink{classGraph}{Graph<string>}} *g);}
+\DoxyCodeLine{72     std::map<string, double> \mbox{\hyperlink{classData_a675cc7a8f14f241ae4030a641b6f3698}{getMaxFlowForEachCity}}();}
+\DoxyCodeLine{73     map<string, double> \mbox{\hyperlink{classData_aeb118941be1cc984dc9ee771bd566e86}{checkWaterSupply}}();}
+\DoxyCodeLine{74     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_adb9e9ffa1030ec43594c849961134622}{printMaxFlowForEachCity}}();}
+\DoxyCodeLine{75     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_a99b1791d5d4d47f0797c625dee4e622e}{balanceLoad}}();}
+\DoxyCodeLine{76     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_a3429fece7b40b5a85fd9d021c4d9d30c}{getStats}}();}
+\DoxyCodeLine{77     pair<double, pair<double, double>> \mbox{\hyperlink{classData_a618c6bb1d85be566eb1b2c6a17c7b053}{calculateMetrics}}();}
+\DoxyCodeLine{78     map<string, pair<double, double>> \mbox{\hyperlink{classData_af4f41e0a62f13d21eff6cf1d2bf381d9}{removeReservoirAndCheckSupply}}(\textcolor{keywordtype}{string} reservoirCode);}
+\DoxyCodeLine{79     map<string, pair<double, double>> \mbox{\hyperlink{classData_a6d86ed8359697e0009d127b8a5fdd55a}{removeStationAndCheckSupply}}(\textcolor{keywordtype}{string} stationCode);}
+\DoxyCodeLine{80     map<string, pair<double, double>> \mbox{\hyperlink{classData_a662029b5f238629d303a05759cf4a636}{rupturePipelineAndCheckSupply}}(vector<pair<string, string>> pipesToRupture);}
+\DoxyCodeLine{81     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_ae974ac11bbc2330fb43c9bb03f60f3cf}{reset}}();}
+\DoxyCodeLine{82 }
+\DoxyCodeLine{83     \textcolor{keywordtype}{void} \mbox{\hyperlink{classData_af4a06db5db64831700de08e4399b1328}{run}}();}
+\DoxyCodeLine{84 \};}
+\DoxyCodeLine{85 }
+\DoxyCodeLine{86 }
+\DoxyCodeLine{87 \textcolor{preprocessor}{\#endif }\textcolor{comment}{//PROJETO\_DATA\_H}}
+
+\end{DoxyCode}

@@ -1,0 +1,106 @@
+\hypertarget{classMenu}{}\doxysection{Menu Class Reference}
+\label{classMenu}\index{Menu@{Menu}}
+
+
+Class that serves as a menu for the user to interact with the program.  
+
+
+
+
+{\ttfamily \#include $<$Menu.\+h$>$}
+
+\doxysubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{classMenu_ad466dd83355124a6ed958430450bfe94}{Menu}} ()
+\begin{DoxyCompactList}\small\item\em Constructor for the \mbox{\hyperlink{classMenu}{Menu}} class that initializes an object with data. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classMenu_a8dd98ead8e40283e2ed9563ccbaa5c87}{add\+Item}} (const std\+::string \&label, const std\+::function$<$ void()$>$ \&action)
+\begin{DoxyCompactList}\small\item\em Adds an item to the menu. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classMenu_abc5eb356f1b442b1e27c2a2912a579c8}{display}} () const
+\begin{DoxyCompactList}\small\item\em Displays the menu. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classMenu_abe49a6ae6a5a63ea1ab5edda2927e7c4}{execute\+Choice}} (int choice) const
+\begin{DoxyCompactList}\small\item\em Executes the choice of the menu. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classMenu_a7a25ab75aed8e3948af150590ed8c299}{run}} () const
+\begin{DoxyCompactList}\small\item\em Runs the menu. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Class that serves as a menu for the user to interact with the program. 
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\mbox{\Hypertarget{classMenu_ad466dd83355124a6ed958430450bfe94}\label{classMenu_ad466dd83355124a6ed958430450bfe94}} 
+\index{Menu@{Menu}!Menu@{Menu}}
+\index{Menu@{Menu}!Menu@{Menu}}
+\doxysubsubsection{\texorpdfstring{Menu()}{Menu()}}
+{\footnotesize\ttfamily Menu\+::\+Menu (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+Constructor for the \mbox{\hyperlink{classMenu}{Menu}} class that initializes an object with data. 
+
+Time complexity -\/ O(1) 
+\begin{DoxyParams}{Parameters}
+{\em data} & The data of the menu. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\mbox{\Hypertarget{classMenu_a8dd98ead8e40283e2ed9563ccbaa5c87}\label{classMenu_a8dd98ead8e40283e2ed9563ccbaa5c87}} 
+\index{Menu@{Menu}!addItem@{addItem}}
+\index{addItem@{addItem}!Menu@{Menu}}
+\doxysubsubsection{\texorpdfstring{addItem()}{addItem()}}
+{\footnotesize\ttfamily void Menu\+::add\+Item (\begin{DoxyParamCaption}\item[{const std\+::string \&}]{label,  }\item[{const std\+::function$<$ void()$>$ \&}]{action }\end{DoxyParamCaption})}
+
+
+
+Adds an item to the menu. 
+
+Time complexity -\/ O(1) 
+\begin{DoxyParams}{Parameters}
+{\em label} & The name of the item. \\
+\hline
+{\em action} & The action of the item. \\
+\hline
+\end{DoxyParams}
+\mbox{\Hypertarget{classMenu_abc5eb356f1b442b1e27c2a2912a579c8}\label{classMenu_abc5eb356f1b442b1e27c2a2912a579c8}} 
+\index{Menu@{Menu}!display@{display}}
+\index{display@{display}!Menu@{Menu}}
+\doxysubsubsection{\texorpdfstring{display()}{display()}}
+{\footnotesize\ttfamily void Menu\+::display (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const}
+
+
+
+Displays the menu. 
+
+Time complexity -\/ O(n), where n is the number of items in the menu. \mbox{\Hypertarget{classMenu_abe49a6ae6a5a63ea1ab5edda2927e7c4}\label{classMenu_abe49a6ae6a5a63ea1ab5edda2927e7c4}} 
+\index{Menu@{Menu}!executeChoice@{executeChoice}}
+\index{executeChoice@{executeChoice}!Menu@{Menu}}
+\doxysubsubsection{\texorpdfstring{executeChoice()}{executeChoice()}}
+{\footnotesize\ttfamily void Menu\+::execute\+Choice (\begin{DoxyParamCaption}\item[{int}]{choice }\end{DoxyParamCaption}) const}
+
+
+
+Executes the choice of the menu. 
+
+Time complexity -\/ O(1) 
+\begin{DoxyParams}{Parameters}
+{\em choice} & The choice of the menu. \\
+\hline
+\end{DoxyParams}
+\mbox{\Hypertarget{classMenu_a7a25ab75aed8e3948af150590ed8c299}\label{classMenu_a7a25ab75aed8e3948af150590ed8c299}} 
+\index{Menu@{Menu}!run@{run}}
+\index{run@{run}!Menu@{Menu}}
+\doxysubsubsection{\texorpdfstring{run()}{run()}}
+{\footnotesize\ttfamily void Menu\+::run (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const}
+
+
+
+Runs the menu. 
+
+Time complexity -\/ O(n), where n is the number of items in the menu. 
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+headers/Menu.\+h\item 
+src/Menu.\+cpp\end{DoxyCompactItemize}

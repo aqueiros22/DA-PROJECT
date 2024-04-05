@@ -1,0 +1,180 @@
+\hypertarget{classPipe}{}\doxysection{Pipe Class Reference}
+\label{classPipe}\index{Pipe@{Pipe}}
+
+
+Class that represents a \mbox{\hyperlink{classPipe}{Pipe}}, service point A and B, capacity and direction.  
+
+
+
+
+{\ttfamily \#include $<$Pipe.\+h$>$}
+
+\doxysubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{classPipe_a2057b606ff0e670f1edeefc7ebab3865}{Pipe}} (const string \&servicepA, const string \&servicepB, double capacity, int direction)
+\begin{DoxyCompactList}\small\item\em Constructor for the \mbox{\hyperlink{classPipe}{Pipe}} class that initializes an object with service point A, service point B, capacity and direction. \end{DoxyCompactList}\item 
+const string \& \mbox{\hyperlink{classPipe_a649a3434aacf94998d0ef2c04ea753ce}{get\+Service\+PointA}} () const
+\begin{DoxyCompactList}\small\item\em Getter for the service point A of the pipe. \end{DoxyCompactList}\item 
+const string \& \mbox{\hyperlink{classPipe_a2787904e0063959c49cbfd575f484ef3}{get\+Service\+PointB}} () const
+\begin{DoxyCompactList}\small\item\em Getter for the service point B of the pipe. \end{DoxyCompactList}\item 
+double \mbox{\hyperlink{classPipe_a65a6084868ecdf7ac60a945b343eff25}{get\+Capacity}} () const
+\begin{DoxyCompactList}\small\item\em Getter for the capacity of the pipe. \end{DoxyCompactList}\item 
+int \mbox{\hyperlink{classPipe_ab59a2caedbcc91ac93c21bda1942ef03}{get\+Direction}} () const
+\begin{DoxyCompactList}\small\item\em Getter for the direction of the pipe. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classPipe_a49d7b63db00db5ee775d6773edee4f41}{set\+Service\+PointA}} (const string \&servicepA)
+\begin{DoxyCompactList}\small\item\em Setter for the service point A of the pipe. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classPipe_af38c4f6fdb0dccb834ba8f21789e7c3f}{set\+Service\+PointB}} (const string \&servicepB)
+\begin{DoxyCompactList}\small\item\em Setter for the service point B of the pipe. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classPipe_af383f54c36b457e54949349828e7d773}{set\+Capacity}} (double capacity)
+\begin{DoxyCompactList}\small\item\em Setter for the capacity of the pipe. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classPipe_a466f892afb312ab4885f4caa57a16026}{set\+Direction}} (int direction)
+\begin{DoxyCompactList}\small\item\em Setter for the direction of the pipe. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Class that represents a \mbox{\hyperlink{classPipe}{Pipe}}, service point A and B, capacity and direction. 
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\mbox{\Hypertarget{classPipe_a2057b606ff0e670f1edeefc7ebab3865}\label{classPipe_a2057b606ff0e670f1edeefc7ebab3865}} 
+\index{Pipe@{Pipe}!Pipe@{Pipe}}
+\index{Pipe@{Pipe}!Pipe@{Pipe}}
+\doxysubsubsection{\texorpdfstring{Pipe()}{Pipe()}}
+{\footnotesize\ttfamily Pipe\+::\+Pipe (\begin{DoxyParamCaption}\item[{const string \&}]{servicepA,  }\item[{const string \&}]{servicepB,  }\item[{double}]{capacity,  }\item[{int}]{direction }\end{DoxyParamCaption})}
+
+
+
+Constructor for the \mbox{\hyperlink{classPipe}{Pipe}} class that initializes an object with service point A, service point B, capacity and direction. 
+
+Time complexity -\/ O(1) 
+\begin{DoxyParams}{Parameters}
+{\em servicepA} & The service point A. \\
+\hline
+{\em servicepB} & The service point B. \\
+\hline
+{\em capacity} & The capacity of the pipe. \\
+\hline
+{\em direction} & The direction of the pipe. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\mbox{\Hypertarget{classPipe_a65a6084868ecdf7ac60a945b343eff25}\label{classPipe_a65a6084868ecdf7ac60a945b343eff25}} 
+\index{Pipe@{Pipe}!getCapacity@{getCapacity}}
+\index{getCapacity@{getCapacity}!Pipe@{Pipe}}
+\doxysubsubsection{\texorpdfstring{getCapacity()}{getCapacity()}}
+{\footnotesize\ttfamily double Pipe\+::get\+Capacity (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const}
+
+
+
+Getter for the capacity of the pipe. 
+
+Time complexity -\/ O(1) \begin{DoxyReturn}{Returns}
+The capacity of the pipe. 
+\end{DoxyReturn}
+\mbox{\Hypertarget{classPipe_ab59a2caedbcc91ac93c21bda1942ef03}\label{classPipe_ab59a2caedbcc91ac93c21bda1942ef03}} 
+\index{Pipe@{Pipe}!getDirection@{getDirection}}
+\index{getDirection@{getDirection}!Pipe@{Pipe}}
+\doxysubsubsection{\texorpdfstring{getDirection()}{getDirection()}}
+{\footnotesize\ttfamily int Pipe\+::get\+Direction (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const}
+
+
+
+Getter for the direction of the pipe. 
+
+Time complexity -\/ O(1) \begin{DoxyReturn}{Returns}
+The direction of the pipe. 
+\end{DoxyReturn}
+\mbox{\Hypertarget{classPipe_a649a3434aacf94998d0ef2c04ea753ce}\label{classPipe_a649a3434aacf94998d0ef2c04ea753ce}} 
+\index{Pipe@{Pipe}!getServicePointA@{getServicePointA}}
+\index{getServicePointA@{getServicePointA}!Pipe@{Pipe}}
+\doxysubsubsection{\texorpdfstring{getServicePointA()}{getServicePointA()}}
+{\footnotesize\ttfamily const string \& Pipe\+::get\+Service\+PointA (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const}
+
+
+
+Getter for the service point A of the pipe. 
+
+Time complexity -\/ O(1) \begin{DoxyReturn}{Returns}
+The service point A of the pipe. 
+\end{DoxyReturn}
+\mbox{\Hypertarget{classPipe_a2787904e0063959c49cbfd575f484ef3}\label{classPipe_a2787904e0063959c49cbfd575f484ef3}} 
+\index{Pipe@{Pipe}!getServicePointB@{getServicePointB}}
+\index{getServicePointB@{getServicePointB}!Pipe@{Pipe}}
+\doxysubsubsection{\texorpdfstring{getServicePointB()}{getServicePointB()}}
+{\footnotesize\ttfamily const string \& Pipe\+::get\+Service\+PointB (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const}
+
+
+
+Getter for the service point B of the pipe. 
+
+Time complexity -\/ O(1) \begin{DoxyReturn}{Returns}
+The service point B of the pipe. 
+\end{DoxyReturn}
+\mbox{\Hypertarget{classPipe_af383f54c36b457e54949349828e7d773}\label{classPipe_af383f54c36b457e54949349828e7d773}} 
+\index{Pipe@{Pipe}!setCapacity@{setCapacity}}
+\index{setCapacity@{setCapacity}!Pipe@{Pipe}}
+\doxysubsubsection{\texorpdfstring{setCapacity()}{setCapacity()}}
+{\footnotesize\ttfamily void Pipe\+::set\+Capacity (\begin{DoxyParamCaption}\item[{double}]{capacity }\end{DoxyParamCaption})}
+
+
+
+Setter for the capacity of the pipe. 
+
+Time complexity -\/ O(1) 
+\begin{DoxyParams}{Parameters}
+{\em capacity} & The capacity of the pipe. \\
+\hline
+\end{DoxyParams}
+\mbox{\Hypertarget{classPipe_a466f892afb312ab4885f4caa57a16026}\label{classPipe_a466f892afb312ab4885f4caa57a16026}} 
+\index{Pipe@{Pipe}!setDirection@{setDirection}}
+\index{setDirection@{setDirection}!Pipe@{Pipe}}
+\doxysubsubsection{\texorpdfstring{setDirection()}{setDirection()}}
+{\footnotesize\ttfamily void Pipe\+::set\+Direction (\begin{DoxyParamCaption}\item[{int}]{direction }\end{DoxyParamCaption})}
+
+
+
+Setter for the direction of the pipe. 
+
+Time complexity -\/ O(1) 
+\begin{DoxyParams}{Parameters}
+{\em direction} & The direction of the pipe. \\
+\hline
+\end{DoxyParams}
+\mbox{\Hypertarget{classPipe_a49d7b63db00db5ee775d6773edee4f41}\label{classPipe_a49d7b63db00db5ee775d6773edee4f41}} 
+\index{Pipe@{Pipe}!setServicePointA@{setServicePointA}}
+\index{setServicePointA@{setServicePointA}!Pipe@{Pipe}}
+\doxysubsubsection{\texorpdfstring{setServicePointA()}{setServicePointA()}}
+{\footnotesize\ttfamily void Pipe\+::set\+Service\+PointA (\begin{DoxyParamCaption}\item[{const string \&}]{servicepA }\end{DoxyParamCaption})}
+
+
+
+Setter for the service point A of the pipe. 
+
+Time complexity -\/ O(1) 
+\begin{DoxyParams}{Parameters}
+{\em servicepA} & The service point A of the pipe. \\
+\hline
+\end{DoxyParams}
+\mbox{\Hypertarget{classPipe_af38c4f6fdb0dccb834ba8f21789e7c3f}\label{classPipe_af38c4f6fdb0dccb834ba8f21789e7c3f}} 
+\index{Pipe@{Pipe}!setServicePointB@{setServicePointB}}
+\index{setServicePointB@{setServicePointB}!Pipe@{Pipe}}
+\doxysubsubsection{\texorpdfstring{setServicePointB()}{setServicePointB()}}
+{\footnotesize\ttfamily void Pipe\+::set\+Service\+PointB (\begin{DoxyParamCaption}\item[{const string \&}]{servicepB }\end{DoxyParamCaption})}
+
+
+
+Setter for the service point B of the pipe. 
+
+Time complexity -\/ O(1) 
+\begin{DoxyParams}{Parameters}
+{\em servicepB} & The service point B of the pipe. \\
+\hline
+\end{DoxyParams}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+headers/Pipe.\+h\item 
+src/Pipe.\+cpp\end{DoxyCompactItemize}
