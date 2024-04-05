@@ -19,6 +19,33 @@ Data::Data(){
    read_pipes();
 }
 /**
+ * @brief Function to remove blank spaces.
+ * @details Time complexity - O(1)
+ */
+inline std::string ltrim(std::string s) {
+    s.erase(s.begin(), std::find_if(s.begin(), s.end(), [](unsigned char ch) {
+        return !std::isspace(ch);
+    }));
+    return s;
+}
+/**
+ * @brief Function to remove blank spaces.
+ * @details Time complexity - O(1)
+ */
+inline std::string rtrim(std::string s) {
+    s.erase(std::find_if(s.rbegin(), s.rend(), [](unsigned char ch) {
+        return !std::isspace(ch);
+    }).base(), s.end());
+    return s;
+}
+/**
+ * @brief Function to remove blank spaces.
+ * @details Time complexity - O(1)
+ */
+inline std::string trim(std::string s) {
+    return ltrim(rtrim(s));
+}
+/**
  * @brief Function used for read the cities from the csv file and populate the relevant data structures.
  * @details Time complexity - O(n), where n is the number of entries of the Cities.csv file.
  */
@@ -48,7 +75,6 @@ void Data::read_cities() {
             population = stoi(populationstr);
             City *city = new City(id, cidade, code, demand, population);
             cities_[code] = city;
-            cout << "ola" << endl;
         }
     } else {
         cout << "Could not open the file\n";
@@ -142,14 +168,12 @@ void Data::read_stations() {
             string token;
             string idstr;
             getline(iss, idstr, ',');
-            if (!idstr.empty()) {
-                id = stoi(idstr);
-            } else {
-                continue;
-            }
-            getline(iss, token, ',');
+            id = stoi(idstr);
+            getline(iss, code, ',');
+            code = trim(code);
             Stations *station = new Stations(id, code);
             stations_[code] = station;
+            pipes_G->addVertex(code);
         }
     } else {
         cout << "Could not open the file\n";
