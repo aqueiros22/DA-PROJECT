@@ -3,7 +3,15 @@
 //
 
 #include "../headers/Data.h"
-
+#include <cctype>
+#include <locale>
+#include <map>
+#include <valarray>
+#include <set>
+/**
+ * @brief Constructor for the Data class that initializes an object with the pipes graph.
+ * @details Time complexity - O(n), where n is the number of entries of the csv files.
+ */
 Data::Data(){
     pipes_G = new Graph<string>();
     read_stations();
@@ -11,29 +19,38 @@ Data::Data(){
     read_cities();
     read_pipes();
 }
-#include <cctype>
-#include <locale>
-#include <map>
-#include <valarray>
-#include <set>
 
+/**
+ * @brief Function used for remove some blank spaces in the data.
+ * @details Time complexity - O(1)
+ */
 inline std::string ltrim(std::string s) {
     s.erase(s.begin(), std::find_if(s.begin(), s.end(), [](unsigned char ch) {
         return !std::isspace(ch);
     }));
     return s;
 }
-
+/**
+ * @brief Function used for remove some blank spaces in the data.
+ * @details Time complexity - O(1)
+ */
 inline std::string rtrim(std::string s) {
     s.erase(std::find_if(s.rbegin(), s.rend(), [](unsigned char ch) {
         return !std::isspace(ch);
     }).base(), s.end());
     return s;
 }
-
+/**
+ * @brief Function used for remove some blank spaces in the data.
+ * @details Time complexity - O(1)
+ */
 inline std::string trim(std::string s) {
     return ltrim(rtrim(s));
 }
+/**
+ * @brief Function used for read the cities from the csv file and populate the relevant data structures.
+ * @details Time complexity - O(n), where n is the number of entries of the Cities.csv file.
+ */
 void Data::read_cities() {
     int id, population;
     double demand;
@@ -63,7 +80,10 @@ void Data::read_cities() {
         cout << "Could not open the file\n";
     }
 }
-
+/**
+ * @brief Function used for read the pipes from the csv file and populate the relevant data structures.
+ * @details Time complexity - O(n), where n is the number of entries of the Pipes.csv file.
+ */
 void Data::read_pipes() {
     double capacity;
     int direction;
@@ -100,7 +120,10 @@ void Data::read_pipes() {
     }
 
 }
-
+/**
+ * @brief Function used for read the reservoirs from the csv file and populate the relevant data structures.
+ * @details Time complexity - O(n), where n is the number of entries of the Reservoirs.csv file.
+ */
 void Data::read_reservoirs() {
     int id;
     double maxDelivery;
@@ -128,7 +151,10 @@ void Data::read_reservoirs() {
         cout << "Could not open the file\n";
     }
 }
-
+/**
+ * @brief Function used for read the stations from the csv file and populate the relevant data structures.
+ * @details Time complexity - O(n), where n is the number of entries of the Stations.csv file.
+ */
 void Data::read_stations() {
     int id;
     string code;
@@ -153,28 +179,55 @@ void Data::read_stations() {
 }
 
 
-
+/**
+ * @brief Getter for the map of cities.
+ * @details Time complexity - O(1)
+ * @return The cities.
+ */
 unordered_map<string, City *> Data::getCities() {
     return cities_;
 }
-
+/**
+ * @brief Getter for the map of reservoirs.
+ * @details Time complexity - O(1)
+ * @return The reservoirs.
+ */
 unordered_map<string, Reservoir *> Data::getReservoirs() {
     return reservoirs_;
 }
-
+/**
+ * @brief Getter for the map of stations.
+ * @details Time complexity - O(1)
+ * @return The stations.
+ */
 unordered_map<string, Stations *> Data::getStations() {
     return stations_;
 }
-
+/**
+ * @brief Getter for the map of pipes.
+ * @details Time complexity - O(1)
+ * @return The pipes.
+ */
 unordered_multimap<string, Pipe*> Data::getPipes() {
     return pipes_;
 }
-
+/**
+ * @brief Getter for the graph of pipes.
+ * @details Time complexity - O(1)
+ * @return The graph of pipes.
+ */
 Graph<string> *Data::getGraph() {
     return pipes_G;
 }
 
-
+/**
+ * @brief Function to test the given vertex 'w' and visit it if conditions are met
+ * @details Time complexity - O(1)
+ * @param q The queue of vertices.
+ * @param e The edge.
+ * @param w The vertex.
+ * @param residual The residual.
+ */
 void Data::testAndVisit(queue< Vertex<string>*> &q, Edge<string> *e, Vertex<string> *w, double residual) {
     if (! w->isVisited() && residual > 0) {
         w->setVisited(true);
@@ -183,7 +236,14 @@ void Data::testAndVisit(queue< Vertex<string>*> &q, Edge<string> *e, Vertex<stri
     }
 }
 
-
+/**
+ * @brief Function to find an augmenting path in the graph using BFS
+ * @details Time complexity - O(V + E), where V is the number of vertices and E is the number of edges
+ * @param g The graph.
+ * @param s The source vertex.
+ * @param t The target vertex.
+ * @return True if an augmenting path is found, false otherwise.
+ */
 bool Data::findAugmentingPath(Graph<string> *g, Vertex<string> *s, Vertex<string> *t) {
     for(auto v : g->getVertexSet()) {
         v->setVisited(false);
@@ -204,7 +264,13 @@ bool Data::findAugmentingPath(Graph<string> *g, Vertex<string> *s, Vertex<string
     return t->isVisited();
 }
 
-
+/**
+ * @brief Function to find the minimum residual along the path found by the BFS
+ * @details Time complexity - O(V), where V is the number of vertices in the path
+ * @param s The source vertex.
+ * @param t The target vertex.
+ * @return The minimum residual.
+ */
 double Data::findMinResidualAlongPath(Vertex<string> *s, Vertex<string> *t) {
     double f = INF;
     for (auto v = t; v != s; ) {
@@ -220,7 +286,13 @@ double Data::findMinResidualAlongPath(Vertex<string> *s, Vertex<string> *t) {
     }
     return f;
 }
-
+/**
+ * @brief Function to augment the flow along the path found with the given flow
+ * @details Time complexity - O(V), where V is the number of vertices in the path
+ * @param s The source vertex.
+ * @param t The target vertex.
+ * @param f The flow to augment.
+ */
 void Data::augmentFlowAlongPath(Vertex<string> *s, Vertex<string> *t, double f) {
     for (auto v = t; v != s; ) {
         auto e = v->getPath();
@@ -235,6 +307,13 @@ void Data::augmentFlowAlongPath(Vertex<string> *s, Vertex<string> *t, double f) 
         }
     }
 }
+/**
+ * @brief Function to find the maximum flow in the graph using the Edmonds-Karp algorithm
+ * @details Time complexity - O(V * E^2), where V is the number of vertices and E is the number of edges
+ * @param g The graph.
+ * @param source The source vertex.
+ * @param target The target vertex.
+ */
 void Data::edmondsKarpMaxFlow(Graph<string> *g, string source, string target) {
     Vertex<string> *s = g->findVertex(source);
     Vertex<string> *t = g->findVertex(target);
@@ -250,7 +329,11 @@ void Data::edmondsKarpMaxFlow(Graph<string> *g, string source, string target) {
         augmentFlowAlongPath(s, t, f);
     }
 }
-
+/**
+ * @brief Function to create the super source and super sink vertices and add the corresponding edges to the graph
+ * @details Time complexity - O(1)
+ * @param g The graph.
+ */
 void Data::createSuperSourceandSink(Graph<string> *g) {
     g->addVertex("superSource");
     g->addVertex("superSink");
@@ -262,15 +345,29 @@ void Data::createSuperSourceandSink(Graph<string> *g) {
         g->addEdge("superSource", reservoir.first, reservoir.second->getMaxDelivery());
     }
 }
+/**
+ * @brief Function to destroy the super source and super sink vertices
+ * @details Time complexity - O(1)
+ * @param g The graph.
+ */
 void Data::destroySuperSourceandSink(Graph<string> *g) {
     g->removeVertex("superSource");
     g->removeVertex("superSink");
 }
+/**
+ * @brief Function to run the Edmonds-Karp algorithm and calculate the maximum flow in the graph
+ * @details Time complexity - O(V * E^2), where V is the number of vertices and E is the number of edges
+ */
 void Data::run(){
     createSuperSourceandSink(pipes_G);
     edmondsKarpMaxFlow(pipes_G, "superSource", "superSink");
     destroySuperSourceandSink(pipes_G);
 }
+/**
+ * @brief Function to get the maximum flow for each city in the graph
+ * @details Time complexity - O(V * E^2), where V is the number of vertices and E is the number of edges
+ * @return A map with the maximum flow for each city.
+ */
 map<string, double> Data::getMaxFlowForEachCity() {
     run();
     map<string, double> cityMaxFlows;
@@ -289,6 +386,10 @@ map<string, double> Data::getMaxFlowForEachCity() {
 
     return cityMaxFlows;
 }
+/**
+ * @brief Function to print the maximum flow for each city in the graph
+ * @details Time complexity - O(V * E^2), where V is the number of vertices and E is the number of edges
+ */
 void Data::printMaxFlowForEachCity() {
     std::map<string, double> cityMaxFlows = getMaxFlowForEachCity();
 
@@ -308,6 +409,11 @@ void Data::printMaxFlowForEachCity() {
 
     std::cout << "Total Max Flow: " << totalMaxFlow << std::endl;
 }
+/**
+ * @brief Function to check the water supply for each city in the graph
+ * @details Time complexity - O(V * E^2), where V is the number of vertices and E is the number of edges
+ * @return A map with the deficit for each city.
+ */
 map<string, double> Data::checkWaterSupply() {
     map<string, double> deficitCities;
     map<string, double> cityMaxFlows = getMaxFlowForEachCity();
@@ -412,6 +518,12 @@ void Data::balanceLoad() {
     cout << "Max difference: " << maxDifference << endl;
     reset();
 }
+/**
+ * @brief Function to remove a reservoir from the graph and check the water supply for each city
+ * @details Time complexity - O(V * E^2), where V is the number of vertices and E is the number of edges
+ * @param reservoirCode The code of the reservoir to remove.
+ * @return A map with the affected cities and the additional deficit.
+ */
 map<string, pair<double, double>> Data::removeReservoirAndCheckSupply(string reservoirCode) {
     map<string, double> initialDeficitCities = checkWaterSupply();
 
@@ -434,6 +546,12 @@ map<string, pair<double, double>> Data::removeReservoirAndCheckSupply(string res
     reset();
     return affectedCities;
 }
+/**
+ * @brief Function to remove a station from the graph and check the water supply for each city
+ * @details Time complexity - O(V * E^2), where V is the number of vertices and E is the number of edges
+ * @param stationCode The code of the station to remove.
+ * @return A map with the affected cities and the additional deficit.
+ */
 map<string, pair<double, double>> Data::removeStationAndCheckSupply(string stationCode) {
     map<string, double> initialDeficitCities = checkWaterSupply();
 
@@ -457,7 +575,12 @@ map<string, pair<double, double>> Data::removeStationAndCheckSupply(string stati
     return affectedCities;
 }
 
-
+/**
+ * @brief Function to rupture a pipeline from the graph and check the water supply for each city
+ * @details Time complexity - O(V * E^2), where V is the number of vertices and E is the number of edges
+ * @param pipesToRupture The pipes to rupture.
+ * @return A map with the affected cities and the additional deficit.
+ */
 map<string, pair<double, double>> Data::rupturePipelineAndCheckSupply(vector<pair<string, string>> pipesToRupture) {
     map<string, double> initialdeficitCities = checkWaterSupply();
 
@@ -513,7 +636,10 @@ map<string, pair<double, double>> Data::rupturePipelineAndCheckSupply(vector<pai
     reset();
     return affectedCities;
 }
-
+/**
+ * @brief Function to reset the graph and the data structures to their initial state after a removal or rupture
+ * @details Time complexity - O(n), where n is the number of entries of the csv files.
+ */
 void Data::reset() {
     delete pipes_G;
     pipes_.clear();
