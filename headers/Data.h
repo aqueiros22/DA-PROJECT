@@ -74,6 +74,7 @@ public:
     void printMaxFlowForEachCity();
     void balanceLoad();
     void getStats();
+    pair<double, pair<double, double>> calculateMetrics();
     map<string, pair<double, double>> removeReservoirAndCheckSupply(string reservoirCode);
     map<string, pair<double, double>> removeStationAndCheckSupply(string stationCode);
     map<string, pair<double, double>> rupturePipelineAndCheckSupply(vector<pair<string, string>> pipesToRupture);

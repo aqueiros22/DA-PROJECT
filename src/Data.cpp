@@ -431,88 +431,74 @@ map<string, double> Data::checkWaterSupply() {
     return deficitCities;
 }
 /**
+ * @brief Function to calculate the average difference, variance and max difference between the flow and the weight of the edges in the graph
+ * @details Time complexity - O(V * E), where V is the number of vertices and E is the number of edges
+ * @return A pair with the average difference, variance and max difference.
+ */
+pair<double, pair<double, double>> Data::calculateMetrics() {
+    double totalDifference = 0;
+    double maxDifference = 0;
+    int count = 0;
+
+    for (auto v : pipes_G->getVertexSet()) {
+        for (auto e : v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+            totalDifference += difference;
+            maxDifference = max(maxDifference, difference);
+            count++;
+        }
+    }
+
+    double averageDifference = totalDifference / count;
+    double variance = 0;
+
+    for (auto v : pipes_G->getVertexSet()) {
+        for (auto e : v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+            variance += pow(difference - averageDifference, 2);
+        }
+    }
+
+    variance = variance / count;
+    variance = sqrt(variance);
+
+    return make_pair(averageDifference, make_pair(variance, maxDifference));
+}
+/**
  * @brief Function to get the statistics of the graph
  * @details Time complexity - O(V * E^2), where V is the number of vertices and E is the number of edges
  */
 void Data::getStats() {
     run();
-    double totalDifference = 0;
-    double maxDifference = 0;
-    int count = 0;
-
-    for (auto v: pipes_G->getVertexSet()) {
-        for (auto e: v->getAdj()) {
-            double difference = e->getWeight() - e->getFlow();
-            totalDifference += difference;
-            maxDifference = max(maxDifference, difference);
-            count++;
-        }
-    }
-
-    double averageDifference = totalDifference / count;
-    double variance = 0;
-
-    for (auto v: pipes_G->getVertexSet()) {
-        for (auto e: v->getAdj()) {
-            double difference = e->getWeight() - e->getFlow();
-            variance += pow(difference - averageDifference, 2);
-        }
-    }
-
-    variance = variance / count;
-    variance = sqrt(variance);
-
-    cout << "Average difference: " << averageDifference << endl;
-    cout << "Variance: " << variance << endl;
-    cout << "Max difference: " << maxDifference << endl;
+    auto metrics = calculateMetrics();
+    cout << "Average difference: " << metrics.first << endl;
+    cout << "Variance: " << metrics.second.first << endl;
+    cout << "Max difference: " << metrics.second.second << endl;
 }
-
+/**
+ * @brief Function balance the load in the graph
+ * @details Time complexity - O(V * E^2), where V is the number of vertices and E is the number of edges
+ */
 void Data::balanceLoad() {
+
     run();
-    double totalDifference = 0;
-    double maxDifference = 0;
-    int count = 0;
-
-    for (auto v : pipes_G->getVertexSet()) {
-        for (auto e : v->getAdj()) {
-            double difference = e->getWeight() - e->getFlow();
-            totalDifference += difference;
-            maxDifference = max(maxDifference, difference);
-            count++;
-        }
-    }
-
-    double averageDifference = totalDifference / count;
-    double variance = 0;
-
-    for (auto v : pipes_G->getVertexSet()) {
-        for (auto e : v->getAdj()) {
-            double difference = e->getWeight() - e->getFlow();
-            variance += pow(difference - averageDifference, 2);
-        }
-    }
-
-    variance = variance / count;
-    variance = sqrt(variance);
-
+    auto initialMetrics = calculateMetrics();
     cout << "Initial metrics:" << endl;
-    cout << "Average difference: " << averageDifference << endl;
-    cout << "Variance: " << variance << endl;
-    cout << "Max difference: " << maxDifference << endl;
+    cout << "Average difference: " << initialMetrics.first << endl;
+    cout << "Variance: " << initialMetrics.second.first << endl;
+    cout << "Max difference: " << initialMetrics.second.second << endl;
 
-    // Balance the load
     for (auto v : pipes_G->getVertexSet()) {
         for (auto e : v->getAdj()) {
             double difference = e->getWeight() - e->getFlow();
 
-            if (difference > averageDifference) {
-                // Try to redistribute the flow to other edges
+            if (difference > initialMetrics.first) {
                 for (auto v2 : pipes_G->getVertexSet()) {
                     for (auto e2 : v2->getAdj()) {
                         double otherDifference = e2->getWeight() - e2->getFlow();
 
-                        if (otherDifference < averageDifference) {
-                            double transfer = min(difference - averageDifference, averageDifference - otherDifference);
+                        if (otherDifference < initialMetrics.first) {
+                            double transfer = min(difference - initialMetrics.first, initialMetrics.first - otherDifference);
                             e->setFlow(e->getFlow() + transfer);
                             e2->setFlow(e2->getFlow() - transfer);
                         }
@@ -522,36 +508,11 @@ void Data::balanceLoad() {
         }
     }
 
-    totalDifference = 0;
-    maxDifference = 0;
-    count = 0;
-
-    for (auto v : pipes_G->getVertexSet()) {
-        for (auto e : v->getAdj()) {
-            double difference = e->getWeight() - e->getFlow();
-            totalDifference += difference;
-            maxDifference = max(maxDifference, difference);
-            count++;
-        }
-    }
-
-    averageDifference = totalDifference / count;
-    variance = 0;
-
-    for (auto v : pipes_G->getVertexSet()) {
-        for (auto e : v->getAdj()) {
-            double difference = e->getWeight() - e->getFlow();
-            variance += pow(difference - averageDifference, 2);
-        }
-    }
-
-    variance = variance / count;
-    variance = sqrt(variance);
-
+    auto finalMetrics = calculateMetrics();
     cout << "Final metrics:" << endl;
-    cout << "Average difference: " << averageDifference << endl;
-    cout << "Variance: " << variance << endl;
-    cout << "Max difference: " << maxDifference << endl;
+    cout << "Average difference: " << finalMetrics.first << endl;
+    cout << "Variance: " << finalMetrics.second.first << endl;
+    cout << "Max difference: " << finalMetrics.second.second << endl;
     reset();
 }
 /**
