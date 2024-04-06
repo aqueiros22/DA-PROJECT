@@ -482,6 +482,49 @@ void Data::getStats() {
     cout << "Variance: " << metrics.second.first << endl;
     cout << "Max difference: " << metrics.second.second << endl;
 }
+/**
+ * @brief Function to balance the load in the graph
+ * @details Time complexity - O(V * E^2), where V is the number of vertices and E is the number of edges
+ */
+void Data::balanceLoad() {
+    run();
+    cout << "Initial metrics" << endl;
+    auto initialMetrics = calculateMetrics();
+    cout << "Average difference: " << initialMetrics.first << endl;
+    cout << "Variance: " << initialMetrics.second.first << endl;
+    cout << "Max difference: " << initialMetrics.second.second << endl;
+
+    for (auto v : pipes_G->getVertexSet()) {
+        for (auto e : v->getAdj()) {
+            double difference = e->getWeight() - e->getFlow();
+
+            if (difference > initialMetrics.first) {
+                for (auto v2 : pipes_G->getVertexSet()) {
+                    for (auto e2 : v2->getAdj()) {
+                        double otherDifference = e2->getWeight() - e2->getFlow();
+
+                        if (otherDifference < initialMetrics.first) {
+                            double transfer = min(difference - initialMetrics.first, initialMetrics.first - otherDifference);
+                            if(transfer + e->getFlow() > e->getWeight()){
+                                transfer = e->getWeight() - e->getFlow();
+                            }
+                            e->setFlow(e->getFlow() + transfer);
+                            e2->setFlow(e2->getFlow() - transfer);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    cout << "Final metrics" << endl;
+    auto finalMetrics = calculateMetrics();
+    cout << "Average difference: " << finalMetrics.first << endl;
+    cout << "Variance: " << finalMetrics.second.first << endl;
+    cout << "Max difference: " << finalMetrics.second.second << endl;
+}
+
+
 
 /**
  * @brief Function to remove a reservoir from the graph and check the water supply for each city

@@ -73,6 +73,7 @@ public:
     map<string, double> checkWaterSupply();
     void printMaxFlowForEachCity();
     void getStats();
+    void balanceLoad();
     pair<double, pair<double, double>> calculateMetrics();
     map<string, pair<double, double>> removeReservoirAndCheckSupply(string reservoirCode);
     map<string, pair<double, double>> removeStationAndCheckSupply(string stationCode);

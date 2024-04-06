@@ -168,6 +168,7 @@ Menu::Menu() {
     this->addItem("Maxflow", [this]() { maxflow(this->data); });
     this->addItem("Check water supply", [this]() { watersuply(this->data); });
     this->addItem("Statistics", [this]() { data.getStats(); });
+    this->addItem("Balance the load", [this]() { data.balanceLoad(); });
     this->addItem("Remove reservoir and check supply", [this]() { removeReservoir(this->data); });
     this->addItem("Remove station and check supply", [this]() { removeStation(this->data); });
     this->addItem("Rupture pipeline and check supply", [this]() { rupturePipeline(this->data); });
